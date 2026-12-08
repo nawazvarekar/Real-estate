@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
 import secrets
 from pathlib import Path
 
@@ -95,6 +96,9 @@ DATABASES = {
 }
 
 
+# Sign-in is refused for a while after repeated wrong passwords (crm/security.py)
+AUTHENTICATION_BACKENDS = ['crm.security.ThrottledBackend']
+
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
 
@@ -149,3 +153,12 @@ LOGOUT_REDIRECT_URL = '/admin/login/'  # only Django admin uses this; the app si
 
 AI_MODEL = 'claude-opus-5-5'
 DEFAULT_FROM_EMAIL = 'no-reply@wowinfratech.example'
+
+# Real email, switched on by setting EMAIL_HOST. Without it, messages are only printed in the server log.
+if os.environ.get('EMAIL_HOST'):
+    _port = int(os.environ.get('EMAIL_PORT') or 587)
+    MAILERS = {'default': {'BACKEND': 'django.core.mail.backends.smtp.EmailBackend', 'OPTIONS': {
+        'host': os.environ['EMAIL_HOST'], 'port': _port,
+        'username': os.environ.get('EMAIL_USER', ''), 'password': os.environ.get('EMAIL_PASSWORD', ''),
+        'use_ssl': _port == 465, 'use_tls': _port != 465, 'timeout': 15}}}
+    DEFAULT_FROM_EMAIL = os.environ.get('EMAIL_FROM') or os.environ.get('EMAIL_USER') or DEFAULT_FROM_EMAIL

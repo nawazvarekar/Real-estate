@@ -4,6 +4,7 @@ from django.contrib.auth.signals import user_logged_in, user_logged_out, user_lo
 from django.dispatch import receiver
 
 from .models import LoginEvent
+from .security import BLOCKED
 
 
 def device_of(request):
@@ -37,4 +38,6 @@ def login_failed(sender, credentials, request=None, **kwargs):
     name = credentials.get('username', '')
     user = User.objects.filter(username=name).first()
     reason = 'Unknown username' if not user else 'Account not approved or disabled' if not user.is_active else 'Wrong password'
+    if getattr(request, 'login_locked', False):
+        reason = BLOCKED
     record(request, 'failed', name or '(blank)', reason)

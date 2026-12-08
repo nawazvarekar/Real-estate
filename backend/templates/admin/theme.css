@@ -333,3 +333,101 @@ html[data-theme="dark"] #content .chat li.them p { background:#2b4478; border-co
   .crm-side nav a:hover { translate:4px 0; }
   .crm-side .brand-mark { animation:float 4s ease-in-out infinite; }
 }
+
+/* ---------- the CRM app's animated cards, bars, menu and sign-in ---------- */
+@property --turn { syntax:'<angle>'; inherits:false; initial-value:210deg; }
+@media screen and (prefers-reduced-motion:no-preference) {
+  @keyframes edge-turn { to { --turn:570deg; } }
+  @keyframes card-in { from { opacity:0; translate:0 40px; scale:.85; rotate:1 0 0 -35deg; } }
+  @keyframes shine { 0% { background-position:100% 0; } 28%, 100% { background-position:0% 0; } }
+  @keyframes bar-light { from { background-position:200% 0; } to { background-position:-100% 0; } }
+  @keyframes menu-aurora { 50% { background-position:80% 100%, 20% 0; } }
+  @keyframes menu-glow { 50% { box-shadow:inset 3px 0 #e4c98a, 0 0 22px #e4c98a77; } }
+  @keyframes logo-glow { 50% { translate:0 -3px; box-shadow:0 0 22px #e4c98acc; } }
+  @keyframes wiggle { 30% { rotate:-18deg; scale:1.35; } 65% { rotate:12deg; scale:1.25; } }
+  @keyframes hover-float { 50% { translate:0 -4px; } }
+
+  /* each card gets its own accent colour */
+  .admin-stats > a, .money-cards > div, .call-facts > div, .admin-hero, .call-head, .journey, .call-card, #content .module, .submit-row, #changelist .changelist-form-container { position:relative; --edge:#c9a45c; }
+  .admin-stats > :nth-child(4n+1) { --edge:#4f7ff0; } .admin-stats > :nth-child(4n+2) { --edge:#d9a436; }
+  .admin-stats > :nth-child(4n+3) { --edge:#1fa877; } .admin-stats > :nth-child(4n) { --edge:#e8702e; }
+  #content .list-tiles > a { position:relative; --edge:var(--c, #c9a45c); }
+  #content .admin-stats > a, #content .call-facts > div, #content .list-tiles > a:not(.on) {
+    background-image:linear-gradient(150deg, color-mix(in srgb, var(--edge) 20%, transparent), transparent 65%); }
+
+  /* flip in */
+  .admin-stats > *, .money-cards > *, .list-tiles > *, .call-facts > *, .admin-hero, .call-head, .journey, .call-card, #content-main .module {
+    animation:card-in .8s cubic-bezier(.2,.9,.25,1.35) backwards; }
+
+  /* turning gradient edge */
+  .admin-stats > a::after, .money-cards > div::after, #content .list-tiles > a::after, .call-facts > div::after, .admin-hero::after, .call-head::after, .journey::after, .call-card::after, #content .module::after {
+    content:""; position:absolute; inset:0; z-index:1; pointer-events:none; border-radius:inherit; padding:2px;
+    background:conic-gradient(from var(--turn, 210deg), transparent 0 35%, var(--edge) 65%, #ffe7a8 85%, transparent 100%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude;
+    animation:edge-turn 4s linear infinite; }
+
+  /* repeating shine on the small cards and banners */
+  .admin-stats > a::before, .money-cards > div::before, #content .list-tiles > a::before, .call-facts > div::before, .admin-hero::before {
+    content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit;
+    background:linear-gradient(105deg, transparent 40%, #ffffff80 50%, transparent 60%) no-repeat 100% 0 / 250% 100%;
+    animation:shine 4.5s 1s ease-in-out infinite; }
+  .admin-hero::before, .money-cards > div:first-child::before, html[data-theme="dark"] :is(.admin-stats > a, .money-cards > div, .list-tiles > a, .call-facts > div)::before {
+    background-image:linear-gradient(105deg, transparent 40%, #ffffff26 50%, transparent 60%); }
+
+  /* hover: small cards grow in place (lifting them made them flicker), panels only glow */
+  #content .admin-stats > a, .money-cards > div, #content .list-tiles > a, .call-facts > div, #content .module, .call-head, .call-card, .admin-hero {
+    transition:scale .2s, box-shadow .3s, border-color .3s; }
+  #content .admin-stats > a:hover, .money-cards > div:hover, #content .list-tiles > a:hover, .call-facts > div:hover {
+    translate:none; transform:none; scale:1.03; border-color:var(--edge);
+    box-shadow:0 22px 40px -14px color-mix(in srgb, var(--edge) 65%, transparent), 0 0 0 1px var(--edge); }
+  #content .module:hover, .call-head:hover, .call-card:hover, .admin-hero:hover { box-shadow:0 18px 40px -18px #c9a45c99; }
+
+  /* bars: grow, then a light keeps running along them */
+  .list-tiles u, #result_list .pay u, .paid-bar u {
+    transform-origin:left; background-image:linear-gradient(100deg, transparent 35%, #ffffffb3 50%, transparent 65%);
+    background-size:50% 100%; background-repeat:no-repeat;
+    animation:grow-x 1.4s .3s cubic-bezier(.2,.9,.25,1.2) backwards, bar-light 2.4s 1.7s linear infinite; }
+  #result_list tbody tr:hover, #content .module tbody tr:hover { background:color-mix(in srgb, var(--gold) 12%, var(--card)); }
+  #result_list .person i, .call-face { animation:hover-float 2.8s ease-in-out infinite; }
+
+  /* left menu */
+  .crm-side {
+    background-image:radial-gradient(260px 260px at 50% 50%, #e4c98a38, transparent 70%), radial-gradient(240px 300px at 50% 50%, #4f7ff033, transparent 70%);
+    background-size:200% 200%, 220% 220%; background-position:0 0, 100% 100%; background-repeat:no-repeat;
+    animation:menu-aurora 14s ease-in-out infinite; }
+  .crm-side .brand-mark, .crm-av { animation:logo-glow 2.8s ease-in-out infinite; }
+  .crm-side nav > * { animation:slide-in .5s ease-out backwards; }
+  .crm-side nav > :nth-child(2) { animation-delay:.05s; } .crm-side nav > :nth-child(3) { animation-delay:.1s; }
+  .crm-side nav > :nth-child(4) { animation-delay:.15s; } .crm-side nav > :nth-child(5) { animation-delay:.2s; }
+  .crm-side nav > :nth-child(6) { animation-delay:.25s; } .crm-side nav > :nth-child(7) { animation-delay:.3s; }
+  .crm-side nav > :nth-child(8) { animation-delay:.35s; } .crm-side nav > :nth-child(n+9) { animation-delay:.4s; }
+  .crm-side nav a:hover { translate:7px 0; background-image:linear-gradient(90deg, #e4c98a52, transparent); }
+  .crm-side nav a:hover svg { color:#e4c98a; animation:wiggle .6s ease-in-out; }
+  .crm-side nav a.on {
+    background-image:linear-gradient(105deg, transparent 40%, #ffffff40 50%, transparent 60%), linear-gradient(90deg, #e4c98a61, #ffffff0d);
+    background-size:250% 100%, 100% 100%; background-repeat:no-repeat; box-shadow:inset 3px 0 #e4c98a;
+    animation:slide-in .5s .4s ease-out backwards, shine 3.5s ease-in-out infinite, menu-glow 2.4s ease-in-out infinite; }
+  .data-tabs a.on { background-image:linear-gradient(105deg, transparent 40%, #ffffff40 50%, transparent 60%); background-size:250% 100%; background-repeat:no-repeat;
+    animation:pop .45s backwards, shine 3.5s ease-in-out infinite; }
+
+  /* sign-in page */
+  body.login { background-size:160% 160%, 160% 160%, 100% 100%; animation:login-aurora 12s ease-in-out infinite; }
+  @keyframes login-aurora { 50% { background-position:60% 40%, 40% 60%, 0 0; } }
+  body.login #container { position:relative; animation:card-in .8s cubic-bezier(.2,.9,.25,1.35) backwards; }
+  body.login #container::after { content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit; padding:2px;
+    background:conic-gradient(from var(--turn, 210deg), transparent 0 35%, #c9a45c 65%, #ffe7a8 85%, transparent 100%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude;
+    animation:edge-turn 4s linear infinite; }
+}
+/* touch screens have no hover */
+@media (hover:none) { #content .admin-stats > a:hover, .money-cards > div:hover, #content .list-tiles > a:hover, .call-facts > div:hover { scale:none; } }
+@supports (-webkit-touch-callout:none) { input, select, textarea { font-size:16px !important; } }
+/* wide tables scroll inside their own box, and the sign-in card fits the smallest screens */
+#changelist .changelist-form-container > div, #changelist-form { min-width:0; max-width:100%; }
+#changelist-form .results { overflow-x:auto; }
+@media (max-width:340px) {
+  body.login #container, body.login #header, body.login .main, body.login #main, body.login #content { min-width:0; max-width:100%; box-sizing:border-box; }
+  body.login #container { width:calc(100vw - 12px); margin:8px auto; }
+  body.login #header, body.login #content { padding:12px; }
+  body.login #site-name a { gap:8px; font-size:14px; }
+}

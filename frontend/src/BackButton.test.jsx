@@ -10,7 +10,7 @@ function Where() {
 const open = (path) => render(<MemoryRouter initialEntries={[path]}><BackButton /><Where /></MemoryRouter>)
 
 describe('BackButton', () => {
-  it.each(['/', '/login'])('is hidden on %s', (path) => {
+  it.each(['/', '/login', '/office/login'])('is hidden on %s', (path) => {
     open(path)
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })

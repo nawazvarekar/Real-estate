@@ -21,23 +21,50 @@ describe('signed out', () => {
     const user = userEvent.setup()
     open('/login')
     const button = await screen.findByRole('button', { name: /Sign in/ })
-    await user.type(screen.getByLabelText('Username'), 'asha')
+    await user.type(screen.getByLabelText('Email or username'), 'asha')
     await user.type(screen.getByPlaceholderText('Your password'), 'secret')
     expect(button).toBeDisabled()
 
-    await user.click(screen.getByRole('checkbox'))
+    await user.click(screen.getByRole('checkbox', { name: /I agree/ }))
     await user.click(button)
 
     expect(await screen.findByText('Wrong username or password.')).toBeInTheDocument()
     const sent = fetch.mock.calls.find(([url]) => url === '/api/login')[1]
-    expect(JSON.parse(sent.body)).toEqual({ username: 'asha', password: 'secret', accept_terms: true })
+    expect(JSON.parse(sent.body)).toEqual({ username: 'asha', password: 'secret', accept_terms: true, remember: true, portal: 'team' })
   })
 
-  it('hides "Create account" when sign-up is closed', async () => {
+  it('offers password help and an account request', async () => {
+    fakeServer({ me: guest })
+    open('/login')
+    expect(await screen.findByRole('link', { name: 'Forgot password?' })).toHaveAttribute('href', '/password-reset')
+    expect(screen.getByRole('link', { name: 'Request an account' })).toHaveAttribute('href', '/signup')
+  })
+
+  it('hides the account request when sign-up is closed', async () => {
     fakeServer({ me: { ...guest, signup_open: false } })
     open('/login')
     await screen.findByRole('button', { name: /Sign in/ })
-    expect(screen.queryByRole('link', { name: 'Create account' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Request an account' })).not.toBeInTheDocument()
+  })
+})
+
+describe('admin portal', () => {
+  it('has its own sign-in without account requests', async () => {
+    const fetch = fakeServer({ me: guest, login: [403, { error: 'This sign-in is for administrators.' }] })
+    const user = userEvent.setup()
+    open('/office/login')
+    await screen.findByRole('heading', { name: 'Administrator sign in' })
+    expect(screen.queryByRole('link', { name: 'Request an account' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Team sign-in/ })).toHaveAttribute('href', '/login')
+
+    await user.type(screen.getByLabelText('Email or username'), 'asha')
+    await user.type(screen.getByPlaceholderText('Your password'), 'secret')
+    await user.click(screen.getByRole('checkbox', { name: /I agree/ }))
+    await user.click(screen.getByRole('button', { name: /Sign in/ }))
+
+    expect(await screen.findByText('This sign-in is for administrators.')).toBeInTheDocument()
+    const sent = fetch.mock.calls.find(([url]) => url === '/api/login')[1]
+    expect(JSON.parse(sent.body).portal).toBe('office')
   })
 })
 
@@ -56,6 +83,21 @@ describe('menus by role', () => {
     open('/password-change')
     expect(await screen.findByRole('link', { name: 'Bookings' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Admin Panel/ })).toBeInTheDocument()
+  })
+
+  it('closes the mobile menu on Escape and returns focus to the toggle', async () => {
+    fakeServer({ me: signedIn('admin'), users: { users: [] }, 'sales-requests': { pending: 0 } })
+    const user = userEvent.setup()
+    open('/password-change')
+    const toggle = await screen.findByRole('button', { name: 'Open menu' })
+
+    await user.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    screen.getByRole('link', { name: 'Bookings' }).focus()
+    await user.keyboard('{Escape}')
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(toggle).toHaveFocus()
   })
 })
 

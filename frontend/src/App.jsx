@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { api } from './api'
 import { Icon, Session } from './ui'
@@ -45,25 +45,26 @@ export default function App() {
   )
 }
 
-function Brand({ company }) {
+function Brand({ company, sub = 'Sales Suite' }) {
   return (
     <Link className="brand" to="/" title="Go to dashboard">
-      <div className="mark">{company.slice(0, 1)}</div><div><b>{company}</b><small>Sales Suite</small></div>
+      <div className="mark">{company.slice(0, 1)}</div><div><b>{company}</b><small>{sub}</small></div>
     </Link>
   )
 }
 
 function Guest({ session }) {
   const { pathname, search } = useLocation()
+  const office = pathname.startsWith('/office')
   return (
-    <div className="auth">
+    <div className={`auth${office ? ' office' : ''}`}>
       <section className="hero">
         <div className="slides" aria-hidden="true">
           {['seaview', 'heights', 'greens', 'plaza'].map((name, i) => (
             <img key={name} src={`/photos/cover-${name}.jpg`} alt="" style={{ animationDelay: `${i * 6}s` }} />
           ))}
         </div>
-        <Brand company={session.company} />
+        <Brand company={session.company} sub={office ? 'Admin Portal' : undefined} />
         <div>
           <h1>From first call to <em>keys in hand.</em></h1>
           <p>One workspace for lead capture, AI-assisted outreach and closing — built for premium real estate teams.</p>
@@ -80,10 +81,11 @@ function Guest({ session }) {
           <BackButton />
           <Routes>
             <Route path="/login" element={<Login />} />
+            <Route path="/office/login" element={<Login key="office" portal="office" />} />
             <Route path="/signup" element={<Signup />} />
             <Route path="/password-reset" element={<ForgotPassword />} />
             <Route path="/reset/:uid/:token" element={<ResetPassword />} />
-            <Route path="*" element={<Navigate to="/login" replace state={{ from: pathname + search }} />} />
+            <Route path="*" element={<Navigate to={office ? '/office/login' : '/login'} replace state={{ from: pathname + search }} />} />
           </Routes>
         </div>
       </section>
@@ -97,12 +99,25 @@ function toggleTheme() {
   localStorage.setItem('theme', root.dataset.theme)
 }
 
+function ThemeButton() {
+  return (
+    <button type="button" className="workspace-icon" aria-label="Toggle color theme" title="Toggle color theme" onClick={toggleTheme}>
+      <span className="theme-moon"><Icon name="moon" /></span>
+      <span className="theme-sun"><Icon name="sun" /></span>
+    </button>
+  )
+}
+
 function Shell({ session }) {
   const { user, admin, company, refresh } = session
-  const { pathname, state } = useLocation()
+  const { pathname, state, key: locationKey } = useLocation()
   const navigate = useNavigate()
   const [waiting, setWaiting] = useState(0)
   const [sales, setSales] = useState(0)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuButton = useRef(null)
+  const mainContent = useRef(null)
+  useEffect(() => { setMenuOpen(false) }, [locationKey])
   useEffect(() => {
     if (!admin) return undefined
     const load = () => {
@@ -114,34 +129,61 @@ function Shell({ session }) {
     return () => window.removeEventListener('requests-changed', load)
   }, [admin, pathname])
   const badge = waiting > 0 && <em className="badge-n">{waiting}</em>
-  const allBadge = waiting + sales > 0 && <em className="badge-n">{waiting + sales}</em>
   const logout = async () => {
     await api('logout', {}).catch(() => {})
-    navigate('/login')
+    navigate(admin ? '/office/login' : '/login')
     refresh()
   }
 
   const on = (...prefixes) => prefixes.some((p) => (p === '/' ? pathname === '/' : pathname.startsWith(p))) ? 'on' : ''
   const leadsOn = on('/leads', '/calls') && !['/leads/add', '/leads/upload'].includes(pathname) ? 'on' : ''
-  const item = (to, icon, label, cls) => <Link to={to} className={cls}><Icon name={icon} />{label}</Link>
+  const item = (to, icon, label, cls, count) => (
+    <Link to={to} className={cls} aria-current={cls ? 'page' : undefined}>
+      <Icon name={icon} /><span>{label}</span>{count}
+    </Link>
+  )
+  const closeMenu = (event) => {
+    if (!menuOpen || event.key !== 'Escape') return
+    setMenuOpen(false)
+    menuButton.current?.focus()
+  }
 
   return (
-    <div className="shell">
-      <aside className="side">
-        <Brand company={company} />
-        <nav className="nav">
+    <div className={`shell workspace${admin ? ' office' : ''}`} onKeyDown={closeMenu}>
+      <a className="skip-content" href="#main-content" onClick={(event) => {
+        event.preventDefault()
+        setMenuOpen(false)
+        mainContent.current?.focus()
+      }}>Skip to content</a>
+      <header className="top workspace-mobile">
+        <Brand company={company} sub={admin ? 'Admin Portal' : undefined} />
+        <ThemeButton />
+        <button ref={menuButton} type="button" className="workspace-icon" aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+          aria-expanded={menuOpen} aria-controls="workspace-sidebar" onClick={() => setMenuOpen(!menuOpen)}>
+          <Icon name={menuOpen ? 'close' : 'menu'} />
+          {waiting + sales > 0 && <span className="menu-indicator" aria-hidden="true" />}
+        </button>
+      </header>
+      <aside id="workspace-sidebar" className={`side${menuOpen ? ' menu-open' : ''}`}>
+        <Brand company={company} sub={admin ? 'Admin Portal' : undefined} />
+        <nav className="nav" aria-label="Workspace" onClick={(event) => {
+          if (menuOpen && event.target.closest('a') && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+            mainContent.current?.focus({ preventScroll: true })
+          }
+        }}>
+          <div className="lbl">Workspace</div>
           {item('/', 'home', 'Dashboard', on('/'))}
+          {item('/inventory', 'build', 'Inventory', on('/inventory'))}
           {item('/leads', 'leads', 'Leads', leadsOn)}
           {item('/pipeline', 'flag', 'Pipeline', on('/pipeline'))}
           {item('/leads/add', 'plus', 'Add Lead', on('/leads/add', '/leads/upload'))}
-          {item('/inventory', 'build', 'Inventory', on('/inventory'))}
           {admin && <>
             <div className="lbl">Closing</div>
             {item('/followups', 'phone', 'Follow-ups', on('/followups'))}
             {item('/bookings', 'check', 'Bookings', on('/bookings'))}
             <div className="lbl">Administration</div>
-            <Link to="/requests" className={on('/requests')}><Icon name="check" />Requests{badge}</Link>
-            <Link to="/control" className={on('/control')}><Icon name="users" />Admin Panel{sales > 0 && <em className="badge-n">{sales}</em>}</Link>
+            {item('/requests', 'check', 'Requests', on('/requests'), badge)}
+            {item('/control', 'users', 'Admin Panel', on('/control'), sales > 0 && <em className="badge-n">{sales}</em>)}
             {user.is_staff && <a href="/admin/"><Icon name="build" />Manage Data</a>}
           </>}
           <div className="lbl">Account</div>
@@ -150,18 +192,18 @@ function Shell({ session }) {
         <div className="me">
           <div className="av">{user.username.slice(0, 1).toUpperCase()}</div>
           <div><b>{user.name}</b><small>{admin ? 'Closing team' : 'Marketing'}</small></div>
-          <button type="button" className="theme" title="Dark / light" onClick={toggleTheme} style={{ marginLeft: 'auto' }}><Icon name="spark" /></button>
-          <button type="button" title="Logout" onClick={logout}><Icon name="out" /></button>
+          <button type="button" aria-label="Log out" title="Log out" onClick={logout}><Icon name="out" /></button>
         </div>
       </aside>
 
       <div className="main">
-        <div className="top">
-          <Brand company={company} />
-          <Link className="top-gear" to="/settings" title="Settings" aria-label="Settings"><Icon name="gear" /></Link>
-          <button type="button" title="Logout" onClick={logout}><Icon name="out" /></button>
-        </div>
-        <div className="wrap">
+        <header className="workspace-tools">
+          <div className="workspace-tools-inner">
+            <span>{admin ? 'Admin workspace' : 'Sales workspace'}</span>
+            <ThemeButton />
+          </div>
+        </header>
+        <main id="main-content" className="wrap" tabIndex={-1} ref={mainContent}>
           <BackButton />
           {state?.msg && <div className="msg">{state.msg}</div>}
           <Routes>
@@ -191,18 +233,19 @@ function Shell({ session }) {
               <Route path="/requests" element={<Requests />} />
             </>}
             <Route path="/login" element={<Navigate to={state?.from || '/'} replace />} />
+            <Route path="/office/login" element={<Navigate to={state?.from || '/'} replace />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
-        </div>
+        </main>
       </div>
 
-      <nav className="bottom">
+      <nav className="bottom" aria-label="Quick navigation">
         {item('/', 'home', 'Home', on('/'))}
+        {item('/inventory', 'build', 'Inventory', on('/inventory'))}
         {item('/leads', 'leads', 'Leads', leadsOn)}
         {item('/pipeline', 'flag', 'Board', on('/pipeline'))}
-        {item('/leads/add', 'plus', 'Add', on('/leads/add'))}
-        {item('/inventory', 'build', 'Inventory', on('/inventory'))}
-        {admin && <Link to="/control" className={on('/control', '/requests')}><Icon name="users" />Admin{allBadge}</Link>}
+        {item('/leads/add', 'plus', 'Add', on('/leads/add', '/leads/upload'))}
+        {admin && item('/control', 'users', 'Admin', on('/control', '/requests'), waiting + sales > 0 && <em className="badge-n">{waiting + sales}</em>)}
       </nav>
     </div>
   )

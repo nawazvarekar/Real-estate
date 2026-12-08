@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ago, dateTime, longDay, priceLabel, shortDay, STAGE_COLORS, useApi } from '../api'
 import { Scene } from '../art'
@@ -10,9 +10,9 @@ export default function Dashboard() {
   return <Loaded {...state}>{(d) => <View d={d} />}</Loaded>
 }
 
-function Kpi({ to, label, icon, color, value, delay, children }) {
+function Kpi({ to, label, icon, color, value, children }) {
   return (
-    <Link className={`kpi fade d${delay}`} to={to}>
+    <Link className="kpi" to={to}>
       <div className="top2"><span className="k">{label}</span><div className={`ic ${color}`}><Icon name={icon} /></div></div>
       <b><Count value={value} /></b>
       {children}
@@ -20,22 +20,42 @@ function Kpi({ to, label, icon, color, value, delay, children }) {
   )
 }
 
+function useChartEntrance() {
+  const ref = useRef(null)
+  const [visible, setVisible] = useState(() => !window.IntersectionObserver)
+
+  useEffect(() => {
+    if (!window.IntersectionObserver) return undefined
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setVisible(true)
+        observer.disconnect()
+      }
+    }, { threshold: 0.15 })
+    observer.observe(ref.current)
+    return () => observer.disconnect()
+  }, [])
+
+  return { ref, entrance: visible ? 'chart-entered' : 'chart-pending' }
+}
+
 /** Small trend line in the first card. Hovering shows each day's count. */
 function Sparkline({ trend }) {
   const [at, setAt] = useState(null)
   const top = Math.max(...trend.map((t) => t.n)) || 1
-  const x = (i) => 4 + (i * 112) / (trend.length - 1)
+  const x = (i) => 4 + (i * 112) / Math.max(1, trend.length - 1)
   const y = (n) => 36 - (n / top) * 32
   const line = `M${trend.map((t, i) => `${x(i).toFixed(1)},${y(t.n).toFixed(1)}`).join(' L')}`
   const move = (e) => {
     const box = e.currentTarget.getBoundingClientRect()
     setAt(Math.min(trend.length - 1, Math.max(0, Math.round(((e.clientX - box.left) / box.width) * (trend.length - 1)))))
   }
+  if (!trend.length) return null
   return (
     <div className="spark-wrap" onMouseMove={move} onMouseLeave={() => setAt(null)}>
-      <svg className="spark" viewBox="0 0 120 40" preserveAspectRatio="none">
-        <path d={`${line} L116,40 L4,40 Z`} fill="#c9a45c" fillOpacity=".18" />
-        <path d={line} fill="none" stroke="#c9a45c" strokeWidth="2" strokeLinecap="round" />
+      <svg className="spark" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true">
+        <path className="spark-fill" d={`${line} L${x(trend.length - 1)},40 L4,40 Z`} fill="#c9a45c" fillOpacity=".18" />
+        <path className="spark-stroke" d={line} pathLength="1" fill="none" stroke="#c9a45c" strokeWidth="2" strokeLinecap="round" />
       </svg>
       {at !== null && <>
         <i style={{ left: `${(x(at) / 120) * 100}%`, top: `${(y(trend[at].n) / 40) * 100}%` }} />
@@ -46,14 +66,17 @@ function Sparkline({ trend }) {
 }
 const weekday = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-IN', { weekday: 'short', timeZone: 'UTC' })
 const leadsText = (n) => `${n} lead${n === 1 ? '' : 's'}`
+const CHART_PERIODS = [7, 14, 30]
 
 /** Lead intake: smooth area chart over 7, 14 or 30 days. Each day is a hover and click target. */
 function IntakeChart({ trend: all }) {
   const [range, setRange] = useState(14)
+  const { ref, entrance } = useChartEntrance()
+  const gradientId = useId()
   const trend = all.slice(-range)
-  const peak = Math.max(...trend.map((t) => t.n))
+  const peak = Math.max(0, ...trend.map((t) => t.n))
   const total = trend.reduce((sum, t) => sum + t.n, 0)
-  const average = total / trend.length
+  const average = trend.length ? total / trend.length : 0
   const sum = (list) => list.reduce((s, t) => s + t.n, 0)
   const week = sum(all.slice(-7))
   const change = week - sum(all.slice(-14, -7))
@@ -66,15 +89,16 @@ function IntakeChart({ trend: all }) {
     const [px, py] = points[i - 1]
     return `${d} C${px + 50},${py} ${x - 50},${y} ${x},${y}`
   }, '')
-  const area = `${line} L${points[points.length - 1][0]},100 L${points[0][0]},100 Z`
+  const area = points.length ? `${line} L${points[points.length - 1][0]},100 L${points[0][0]},100 Z` : ''
+  const width = trend.length * 100
 
   return (
-    <div className={`card fade d2 intake${range === 30 ? ' dense' : ''}`}>
+    <div ref={ref} className={`card intake ${entrance}${trend.length === 30 ? ' dense' : ''}`}>
       <div className="intake-head">
         <div>
           <h3>Lead intake</h3>
           <div className="big"><b><Count value={total} /></b><span>leads in {range} days</span></div>
-          <span className={`delta ${change >= 0 ? 'up' : 'down'}`}>{change >= 0 ? '▲' : '▼'} {Math.abs(change)} vs previous week</span>
+          <span className={`delta ${change === 0 ? 'flat' : change > 0 ? 'up' : 'down'}`}>{change === 0 ? 'No change' : `${change > 0 ? '▲' : '▼'} ${Math.abs(change)}`} vs previous week</span>
         </div>
         <div className="figures">
           <div><b>{week}</b><span>this week</span></div>
@@ -83,24 +107,27 @@ function IntakeChart({ trend: all }) {
         </div>
       </div>
 
-      <div className="range" role="group" aria-label="Chart period">
-        {[7, 14, 30].map((n) => <button type="button" key={n} className={range === n ? 'on' : ''} onClick={() => setRange(n)}>{n} days</button>)}
+      <div className="range intake-range" role="group" aria-label="Chart period" style={{ '--period-index': CHART_PERIODS.indexOf(range) }}>
+        {CHART_PERIODS.map((n) => <button type="button" key={n} className={range === n ? 'on' : ''} aria-pressed={range === n} onClick={() => setRange(n)}>{n} days</button>)}
       </div>
 
-      <div className="flow" key={range} style={{ gridTemplateColumns: `repeat(${range},minmax(0,1fr))` }}>
+      {trend.length > 0 ? <div className="flow" key={range} style={{ gridTemplateColumns: `repeat(${trend.length},minmax(0,1fr))` }}>
         <div className="plot">
-          <svg viewBox={`0 0 ${range * 100} 100`} preserveAspectRatio="none" aria-hidden="true">
+          <svg viewBox={`0 0 ${width} 100`} preserveAspectRatio="none" aria-hidden="true">
             <defs>
-              <linearGradient id="flow-fill" x1="0" x2="0" y1="0" y2="1">
+              <linearGradient id={`${gradientId}-fill`} x1="0" x2="0" y1="0" y2="1">
                 <stop offset="0" stopColor="#5b8def" stopOpacity=".45" /><stop offset="1" stopColor="#5b8def" stopOpacity="0" />
               </linearGradient>
-              <linearGradient id="flow-line" x1="0" x2={range * 100} y1="0" y2="0" gradientUnits="userSpaceOnUse">
+              <linearGradient id={`${gradientId}-line`} x1="0" x2={width} y1="0" y2="0" gradientUnits="userSpaceOnUse">
                 <stop offset="0" stopColor="#5b8def" /><stop offset=".6" stopColor="#7c5cd6" /><stop offset="1" stopColor="#d3a84f" />
               </linearGradient>
             </defs>
-            {[0, 50, 100].map((y) => <line key={y} className="grid-line" x1="0" x2={range * 100} y1={y} y2={y} />)}
-            <path d={area} fill="url(#flow-fill)" />
-            <path d={line} className="curve" stroke="url(#flow-line)" />
+            {[0, 50, 100].map((y) => <line key={y} className="grid-line" x1="0" x2={width} y1={y} y2={y} />)}
+            <g className="intake-series">
+              <rect width={width} height="100" fill="transparent" />
+              <path d={area} fill={`url(#${gradientId}-fill)`} />
+              <path d={line} className="curve" stroke={`url(#${gradientId}-line)`} />
+            </g>
           </svg>
         </div>
         {trend.map((t, i) => {
@@ -111,49 +138,53 @@ function IntakeChart({ trend: all }) {
             <Link key={t.date} to={`/leads?date=${t.date}`} aria-label={`${weekday(t.date)}, ${shortDay(t.date)}: ${leadsText(t.n)}`}
               className={`day${best ? ' best' : ''}${today ? ' today' : ''}${t.n ? '' : ' zero'}`}>
               <div className="track-y">
-                <div className="point" style={{ top: y }}>
+                <div className="point" style={{ top: y, '--point-delay': `${(i + 0.5) / trend.length * 520}ms` }}>
                   <em>{t.n}</em><i />
-                  <div className={`tip${i < 2 ? ' left' : i > range - 3 ? ' right' : ''}`}><b>{leadsText(t.n)}</b>{weekday(t.date)}, {shortDay(t.date)}</div>
+                  <div className={`tip${i < 2 ? ' left' : i > trend.length - 3 ? ' right' : ''}`} aria-hidden="true"><b>{leadsText(t.n)}</b>{weekday(t.date)}, {shortDay(t.date)}</div>
                 </div>
               </div>
-              <div className={`axis${range === 30 && !today ? ' thin' : ''}`}>{range < 30 && <><span>{today ? 'Today' : weekday(t.date).slice(0, 3)}</span><b>{Number(t.date.slice(8))}</b></>}
-                {range === 30 && (range - 1 - i) % 5 === 0 && <b>{today ? 'Today' : shortDay(t.date)}</b>}</div>
+              <div className={`axis${trend.length === 30 && !today ? ' thin' : ''}`}>{trend.length < 30 && <><span>{today ? 'Today' : weekday(t.date)}</span><b>{Number(t.date.slice(8))}</b></>}
+                {trend.length === 30 && (trend.length - 1 - i) % 5 === 0 && <b>{today ? 'Today' : shortDay(t.date)}</b>}</div>
             </Link>
           )
         })}
-      </div>
-      <div className="intake-foot">Hover a day for details. Click it to open those leads.</div>
+      </div> : <p className="empty intake-foot">Lead activity will appear here.</p>}
+      {trend.length > 0 && <div className="intake-foot">Select a day to view its leads.</div>}
     </div>
   )
 }
 
 /** Donut with clickable slices and legend. Hovering either one shows that stage in the middle. */
 function PipelinePie({ stages, total }) {
-  const [active, setActive] = useState(null)
+  const [hovered, setHovered] = useState(null)
+  const [focused, setFocused] = useState(null)
+  const { ref, entrance } = useChartEntrance()
+  const active = hovered ?? focused
   const radius = 52
   const circle = 2 * Math.PI * radius
   const shown = stages.filter((s) => s.n)
   const current = shown.find((s) => s.key === active)
-  const hover = (key) => ({ onMouseEnter: () => setActive(key), onMouseLeave: () => setActive(null), onFocus: () => setActive(key), onBlur: () => setActive(null) })
+  const interact = (key) => ({ onMouseEnter: () => setHovered(key), onMouseLeave: () => setHovered(null), onFocus: () => setFocused(key), onBlur: () => setFocused(null) })
   let used = 0
   return (
-    <div className={`donut-wrap${current ? ' picking' : ''}`}>
+    <div ref={ref} className={`donut-wrap ${entrance}${current ? ' picking' : ''}`}>
       <svg width="180" height="180" viewBox="0 0 140 140">
         <g transform="rotate(-90 70 70)">
           <circle cx="70" cy="70" r={radius} fill="none" stroke="var(--line)" strokeWidth="16" />
-          {shown.map((s) => {
+          {shown.map((s, index) => {
             const length = (circle * s.n) / total
             const offset = -used
             used += length
             return (
-              <Link key={s.key} className={`slice${active === s.key ? ' on' : ''}`} to={`/leads?stage=${s.key}`} aria-label={`${s.label}: ${s.n}`} {...hover(s.key)}>
+              <Link key={s.key} className={`slice${active === s.key ? ' on' : ''}`} to={`/leads?stage=${s.key}`} aria-label={`${s.label}: ${s.n}`} {...interact(s.key)}>
                 <circle cx="70" cy="70" r={radius} fill="none" stroke={STAGE_COLORS[s.key]} strokeWidth="16"
-                  strokeDasharray={`${length} ${circle - length}`} strokeDashoffset={offset} />
+                  strokeDasharray={`${length} ${circle - length}`} strokeDashoffset={offset}
+                  style={{ '--slice-circumference': circle, '--slice-delay': `${index * 36}ms` }} />
               </Link>
             )
           })}
         </g>
-        <Link to={current ? `/leads?stage=${current.key}` : '/leads'} className="donut-mid">
+        <Link to="/leads" className="donut-mid" aria-label={`View all ${leadsText(total)}`}>
           <circle cx="70" cy="70" r="40" fill="transparent" />
           <text x="70" y="68" textAnchor="middle" fontFamily="Plus Jakarta Sans,sans-serif" fontSize="26" fontWeight="800" fill="var(--ink)">{current ? current.n : total}</text>
           <text x="70" y="84" textAnchor="middle" fontSize={current ? 8 : 9} letterSpacing={current ? 0.4 : 1.5} fill="var(--muted)">{current ? current.label.toUpperCase() : 'LEADS'}</text>
@@ -161,7 +192,7 @@ function PipelinePie({ stages, total }) {
       </svg>
       <div className="legend">
         {shown.map((s) => (
-          <Link key={s.key} to={`/leads?stage=${s.key}`} className={active === s.key ? 'on' : ''} {...hover(s.key)}>
+          <Link key={s.key} to={`/leads?stage=${s.key}`} className={active === s.key ? 'on' : ''} {...interact(s.key)}>
             <span><em style={{ fontStyle: 'normal' }}><i style={{ background: STAGE_COLORS[s.key] }} />{s.label}</em>
               <b>{s.n} <small style={{ color: 'var(--muted)', fontWeight: 500 }}>· {Math.round((s.n * 100) / total)}%</small></b></span>
           </Link>
@@ -175,10 +206,11 @@ function Showcase() {
   if (!data) return null
   return (
     <div className="card fade">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-        <h3>Our projects</h3><Link to="/inventory">View all {data.projects.length} →</Link>
+      <div className="dashboard-panel-heading">
+        <h3>Our projects</h3><Link to="/inventory">View inventory <Icon name="arrow" /></Link>
       </div>
       <div className="showcase">
+        {data.projects.length === 0 && <p className="empty">No projects yet.</p>}
         {data.projects.map((p) => (
           <Link key={p.id} to={`/inventory/project/${p.id}`}>
             <Scene project={p} />
@@ -202,48 +234,50 @@ function greeting() {
 function View({ d }) {
   const { user, admin } = useSession()
   return (
-    <>
-      <section className="hero-banner fade">
-        <div className="eyebrow">{longDay(d.today_date)}</div>
-        <h2>{greeting()}, {user.name}</h2>
-        <p>{admin
-          ? <>{d.active} active leads in your pipeline{d.human.length > 0 && <>, <b>{d.human.length}</b> waiting for a human</>}. Let's close some deals.</>
-          : <>You have added <b>{d.today}</b> lead{d.today === 1 ? '' : 's'} today. Keep the pipeline full.</>}</p>
-        <div className="acts">
+    <div className="dashboard">
+      <section className="dashboard-hero">
+        <div className="dashboard-welcome">
+          <time dateTime={d.today_date}>{longDay(d.today_date)}</time>
+          <h1>{greeting()}, {user.name}</h1>
+          <p>{admin
+            ? <>{d.active} active leads in your pipeline{d.human.length > 0 && <>, <b>{d.human.length}</b> waiting for a human</>}.</>
+            : <>You have added <b>{d.today}</b> lead{d.today === 1 ? '' : 's'} today.</>}</p>
           <Link className="btn gold" to="/leads/add"><Icon name="plus" />Add lead</Link>
-          <Link className="btn alt" to="/leads/upload">Upload CSV</Link>
-          <Link className="btn alt" to="/pipeline">Open board</Link>
-          {admin && <>
-            <Link className="btn alt" to="/followups">Follow-ups</Link>
-            <Link className="btn alt" to="/bookings">Bookings</Link>
-            <a className="btn alt" href="/api/leads/export">Export leads</a>
-          </>}
-        </div>
-        <div className="mini">
-          <Link to="/leads"><div><b><Count value={d.total} /></b><span>Leads</span></div></Link>
-          <Link to="/leads?stage=closed"><div><b><Count value={d.conversion} /></b><span>% Won</span></div></Link>
         </div>
       </section>
+      <nav className="dashboard-actions" aria-label="Dashboard actions">
+        <Link className="btn alt" to="/leads/upload">Upload CSV</Link>
+        <Link className="btn alt" to="/pipeline">Open board <Icon name="arrow" /></Link>
+        {admin && <>
+          <Link className="btn alt" to="/followups">Follow-ups</Link>
+          <Link className="btn alt" to="/bookings">Bookings</Link>
+          <a className="btn alt" href="/api/leads/export">Export leads</a>
+        </>}
+      </nav>
 
       <div className="kpis">
-        <Kpi to="/leads" label={admin ? 'Total leads' : 'My leads'} icon="leads" color="g1" value={d.total} delay={1}>
+        <Kpi to="/leads" label={admin ? 'Total leads' : 'My leads'} icon="leads" color="g1" value={d.total}>
           <span className={`delta ${d.week_change >= 0 ? 'up' : 'down'}`}>{d.week_change >= 0 ? '▲' : '▼'} {Math.abs(d.week_change)}%</span> <small>vs previous 7 days</small>
           <Sparkline trend={d.trend.slice(-14)} />
         </Kpi>
-        <Kpi to={`/leads?date=${d.today_date}`} label="Added today" icon="plus" color="g2" value={d.today} delay={2}>
+        <Kpi to={`/leads?date=${d.today_date}`} label="Added today" icon="plus" color="g2" value={d.today}>
           <small>{d.week_total} in the last 7 days</small>
         </Kpi>
-        <Kpi to="/leads?stage=closed" label="Closed won" icon="flag" color="g3" value={d.won} delay={3}>
+        <Kpi to="/leads?stage=closed" label="Closed won" icon="flag" color="g3" value={d.won}>
           <small>{d.conversion}% conversion</small>
         </Kpi>
         {admin
-          ? <Kpi to="/leads?called=today" label="AI calls today" icon="phone" color="g4" value={d.calls_today} delay={4}><small>{d.human.length} need a human</small></Kpi>
-          : <Kpi to="/leads?stage=active" label="Active leads" icon="phone" color="g4" value={d.active} delay={4}><small>still in the pipeline</small></Kpi>}
+          ? <Kpi to="/leads?called=today" label="AI calls today" icon="phone" color="g4" value={d.calls_today}><small>{d.human.length} need a human</small></Kpi>
+          : <Kpi to="/leads?stage=active" label="Active leads" icon="phone" color="g4" value={d.active}><small>still in the pipeline</small></Kpi>}
       </div>
 
-      <div className="cols">
+      <div className="cols dashboard-analytics">
         <IntakeChart trend={d.trend} />
-        <div className="card fade d3"><h3>Pipeline mix</h3><PipelinePie stages={d.stages} total={d.total} /></div>
+        <div className="card">
+          <h3>Pipeline mix</h3>
+          <PipelinePie stages={d.stages} total={d.total} />
+          {d.total === 0 && <p className="empty dashboard-pipeline-empty">Pipeline stages will appear when leads are added.</p>}
+        </div>
       </div>
 
       <Showcase />
@@ -259,7 +293,7 @@ function View({ d }) {
           ))}
         </div>
       )}
-    </>
+    </div>
   )
 }
 

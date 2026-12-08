@@ -23,7 +23,7 @@ function parentOf(pathname) {
 export default function BackButton() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
-  if (pathname === '/' || pathname === '/login') return null
+  if (['/', '/login', '/office/login'].includes(pathname)) return null
   // The router numbers its history entries; above zero means there is an earlier page in this app.
   const back = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate(parentOf(pathname)))
   return (

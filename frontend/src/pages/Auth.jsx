@@ -4,38 +4,43 @@ import { api } from '../api'
 import Legal from '../Legal'
 import { ErrorBox, Field, Icon, PageHead,useForm, useSession, useTitle } from '../ui'
 
-export function Login() {
-  useTitle('Login')
+export function Login({ portal = 'team' }) {
+  const office = portal === 'office'
+  useTitle(office ? 'Admin sign in' : 'Login')
   const { company, signupOpen, refresh } = useSession()
-  const f = useForm({ username: '', password: '', accept_terms: false })
+  const f = useForm({ username: '', password: '', accept_terms: false, remember: true })
   const [doc, setDoc] = useState(null)
   const [show, setShow] = useState(false)
   const [caps, setCaps] = useState(false)
   const checkCaps = (e) => setCaps(!!e.getModifierState?.('CapsLock'))
   const submit = f.submit(async (v) => {
-    await api('login', v)
+    await api('login', { ...v, portal })
     await refresh()
   })
   return (
     <div className="card login-card fade">
       <span className="login-mark"><Icon name="key" /></span>
-      <div className="eyebrow">Welcome</div>
-      <h2>Sign in to {company}</h2>
-      <p style={{ color: 'var(--muted)', margin: '0 0 22px' }}>Use your team account to continue.</p>
+      <div className="eyebrow">{office ? 'Admin portal' : 'Welcome back'}</div>
+      <h2>{office ? 'Administrator sign in' : `Sign in to ${company}`}</h2>
+      <p style={{ color: 'var(--muted)', margin: '0 0 22px' }}>{office ? 'For the closing team and administrators only.' : 'Use your work email or username to continue.'}</p>
       <form onSubmit={submit}>
         <ErrorBox text={f.message} />
-        <label htmlFor="username">Username</label>
+        <label htmlFor="username">Email or username</label>
         <div className="input-icon">
-          <Icon name="leads" />
-          <input id="username" {...f.bind('username')} autoComplete="username" placeholder="Your username" autoFocus required />
+          <Icon name="mail" />
+          <input id="username" {...f.bind('username')} autoComplete="username" autoCapitalize="none" spellCheck="false" placeholder="name@company.com" autoFocus required />
         </div>
-        <label htmlFor="password">Password</label>
+        <div className="label-row">
+          <label htmlFor="password">Password</label>
+          <Link to="/password-reset">Forgot password?</Link>
+        </div>
         <div className="input-icon">
           <Icon name="key" />
           <input id="password" {...f.bind('password')} type={show ? 'text' : 'password'} autoComplete="current-password" placeholder="Your password" onKeyUp={checkCaps} onKeyDown={checkCaps} required />
           <button type="button" className="peek" aria-pressed={show} aria-label="Show password" onClick={() => setShow(!show)}>{show ? 'Hide' : 'Show'}</button>
         </div>
         {caps && <div className="err">Caps Lock is on.</div>}
+        <label className="switch"><input {...f.check('remember')} /> Keep me signed in</label>
         <div className="consent">
           <input id="accept_terms" {...f.check('accept_terms')} />
           <span>
@@ -46,8 +51,14 @@ export function Login() {
         </div>
         <button style={{ width: '100%', marginTop: 6 }} disabled={f.busy || !f.values.accept_terms}>{f.busy ? 'Signing in…' : 'Sign in →'}</button>
       </form>
-      <p style={{ margin: '22px 0 0', fontSize: 14, display: 'flex', justifyContent: 'space-between' }}>
-        <Link to="/password-reset">Forgot password?</Link>{signupOpen && <Link to="/signup">Create account</Link>}
+      {!office && signupOpen && (
+        <div className="signup-ask">
+          <span>New to the team?</span>
+          <Link className="btn alt" to="/signup">Request an account</Link>
+        </div>
+      )}
+      <p className="portal-switch">
+        {office ? <Link to="/login">← Team sign-in</Link> : <>Administrator? <Link to="/office/login">Sign in to the Admin portal</Link></>}
       </p>
       {doc && <Legal doc={doc} onClose={() => setDoc(null)}
         onAgree={() => { f.setValues((v) => ({ ...v, accept_terms: true })); setDoc(null) }} />}
@@ -62,7 +73,7 @@ export function Signup() {
   const f = useForm({ full_name: '', username: '', email: '', password: '', confirm_password: '' })
   const submit = f.submit(async (v) => { await api('signup', v); setDone(true) })
   if (done) {
-    return <div className="card"><h2>Account created</h2><p>An admin has to approve it before you can log in.</p><Link className="btn" to="/login">Back to login</Link></div>
+    return <div className="card"><h2>Request sent</h2><p>An admin has to approve it before you can log in.</p><Link className="btn" to="/login">Back to login</Link></div>
   }
   if (!signupOpen) {
     return <div className="card"><h2>Sign-up is closed</h2><p>Ask your administrator to create an account for you.</p><Link className="btn" to="/login">Back to login</Link></div>
@@ -71,14 +82,14 @@ export function Signup() {
     ['password', 'Password', 'password'], ['confirm_password', 'Confirm password', 'password']]
   return (
     <div className="card">
-      <h2>Create account</h2>
+      <h2>Request an account</h2>
       <p style={{ fontSize: 14 }}>New accounts are for the marketing team and must be approved by an admin before you can log in.</p>
       <form onSubmit={submit}>
         <ErrorBox text={f.message} />
         {fields.map(([name, label, type]) => (
           <Field key={name} label={label} error={f.errors[name]}><input {...f.bind(name)} type={type} required /></Field>
         ))}
-        <button style={{ width: '100%' }} disabled={f.busy}>Sign up</button>
+        <button style={{ width: '100%' }} disabled={f.busy}>Send request</button>
       </form>
       <p style={{ marginBottom: 0, fontSize: 14 }}>Already have an account? <Link to="/login">Login</Link></p>
     </div>
@@ -93,7 +104,7 @@ export function ForgotPassword() {
   if (sent) {
     return (
       <div className="card"><h2>Check your email</h2>
-        <p>If an active account uses that address, a reset link has been created. Real email is not connected yet, so the link appears in the backend server window.</p>
+        <p>If an active account uses that address, a reset link has been created. If no email arrives, ask your administrator to reset your password.</p>
         <Link className="btn" to="/login">Back to login</Link></div>
     )
   }

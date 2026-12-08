@@ -1,6 +1,6 @@
 """Run with: python manage.py test crm"""
 import os
-from datetime import datetime
+from datetime import datetime, timedelta
 from decimal import Decimal
 from unittest import mock
 
@@ -57,6 +57,18 @@ class LoginTests(Base):
         self.assertEqual(self.login(password='nope').status_code, 400)
         self.assertTrue(LoginEvent.objects.filter(kind='failed', username='asha').exists())
 
+    def test_login_with_email_id(self):
+        response = self.login(username='ASHA@example.com')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['user']['username'], 'asha')
+
+    def test_email_login_still_needs_the_right_password(self):
+        self.assertEqual(self.login(username='asha@example.com', password='nope').status_code, 400)
+
+    def test_email_shared_by_two_accounts_is_not_guessed(self):
+        User.objects.filter(pk=self.other.pk).update(email='asha@example.com')
+        self.assertEqual(self.login(username='asha@example.com').status_code, 400)
+
     def test_terms_must_be_accepted(self):
         self.assertEqual(self.login(accept_terms=False).status_code, 400)
 
@@ -65,6 +77,66 @@ class LoginTests(Base):
                                              'password': PASSWORD, 'confirm_password': PASSWORD})
         self.assertEqual(response.status_code, 200)
         self.assertFalse(User.objects.get(username='newbie').is_active)
+
+
+class PortalTests(Base):
+    def login(self, username, portal):
+        return self.post('/api/login', {'username': username, 'password': PASSWORD, 'accept_terms': True, 'portal': portal})
+
+    def test_each_role_uses_its_own_portal(self):
+        self.assertEqual(self.login('boss', 'office').status_code, 200)
+        self.client.logout()
+        self.assertEqual(self.login('asha', 'team').status_code, 200)
+
+    def test_wrong_portal_is_refused_and_does_not_sign_in(self):
+        for username, portal in (('asha', 'office'), ('boss', 'team')):
+            self.assertEqual(self.login(username, portal).status_code, 403, username)
+            self.assertNotIn('_auth_user_id', self.client.session)
+
+
+class LoginProtectionTests(Base):
+    def login(self, password=PASSWORD, username='asha', **extra):
+        return self.post('/api/login', {'username': username, 'password': password, 'accept_terms': True, **extra})
+
+    def test_locks_after_five_wrong_passwords(self):
+        for _ in range(5):
+            self.assertEqual(self.login('nope').status_code, 400)
+        self.assertEqual(self.login().status_code, 429)  # even the right password has to wait
+
+    def test_lock_covers_email_sign_in_and_django_admin(self):
+        for _ in range(5):
+            self.login('nope')
+        self.assertEqual(self.login(username='asha@example.com').status_code, 429)
+        User.objects.filter(pk=self.marketer.pk).update(is_staff=True)
+        self.client.post('/admin/login/', {'username': 'asha', 'password': PASSWORD})
+        self.assertNotIn('_auth_user_id', self.client.session)
+
+    def test_lock_expires_and_does_not_affect_other_accounts(self):
+        for _ in range(5):
+            self.login('nope')
+        self.assertEqual(self.login(username='ravi').status_code, 200)
+        LoginEvent.objects.update(at=timezone.now() - timedelta(minutes=16))
+        self.assertEqual(self.login().status_code, 200)
+
+    def test_keep_me_signed_in(self):
+        self.login(remember=True)
+        self.assertFalse(self.client.session.get_expire_at_browser_close())
+        self.client.logout()
+        self.login(remember=False)
+        self.assertTrue(self.client.session.get_expire_at_browser_close())
+
+    def test_reset_requests_are_limited(self):
+        for _ in range(5):
+            self.assertEqual(self.post('/api/password-reset', {'email': 'asha@example.com'}).status_code, 200)
+        self.assertEqual(self.post('/api/password-reset', {'email': 'asha@example.com'}).status_code, 429)
+        self.assertEqual(len(mail.outbox), 5)
+
+    def test_approved_request_gets_an_email(self):
+        User.objects.filter(pk=self.other.pk).update(is_active=False)
+        self.client.force_login(self.admin)
+        self.post('/api/users', {'action': 'approve', 'user': self.other.pk})
+        self.assertEqual(mail.outbox[0].to, ['ravi@example.com'])
+        self.assertIn('/login', mail.outbox[0].body)
 
 
 class AccessTests(Base):

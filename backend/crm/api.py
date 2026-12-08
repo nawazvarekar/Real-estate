@@ -2,6 +2,7 @@
 import csv
 import io
 import json
+import logging
 import os
 from datetime import timedelta
 from decimal import Decimal, InvalidOperation
@@ -13,6 +14,7 @@ from django.contrib.auth.forms import PasswordChangeForm, PasswordResetForm, Set
 from django.contrib.auth.models import User
 from django.contrib.sessions.models import Session
 from django.core.exceptions import ValidationError
+from django.core.mail import send_mail
 from django.core.validators import validate_email
 from django.db import transaction
 from django.contrib.auth.tokens import default_token_generator
@@ -29,8 +31,12 @@ from . import ai, appsettings, emailer
 from .compliance import can_call
 from .models import DOCUMENTS, Booking, CallSession, Lead, LoginEvent, Note, Payment, Profile, Project, SalesRequest, Unit
 from .sales import finish_booking, make_booking
+from .security import RESET_REQUEST, too_many_resets
 from .signals import record
 from .services import (AdminLeadForm, LeadForm, NoteForm, SignupForm, clean_phone, is_admin, visible_leads)
+
+
+logger = logging.getLogger(__name__)
 
 
 # ---------- helpers ----------
@@ -131,12 +137,26 @@ def me(request):
 def login_view(request):
     if request.data.get('accept_terms') is not True:
         return fail('Please accept the Terms and Conditions and Privacy Policy.')
-    user = authenticate(request, username=str(request.data.get('username', '')).strip(),
-                        password=str(request.data.get('password', '')))
+    name = str(request.data.get('username', '')).strip()
+    if '@' in name and not User.objects.filter(username=name).exists():  # signing in with the email ID
+        matches = list(User.objects.filter(email__iexact=name)[:2])
+        if len(matches) == 1:  # a shared address cannot say which account is meant
+            name = matches[0].username
+    user = authenticate(request, username=name, password=str(request.data.get('password', '')))
     if not user:
-        return fail('Wrong username or password, or your account is not approved yet.')
+        if getattr(request, 'login_locked', False):
+            return fail('Too many wrong attempts. Please wait 15 minutes and try again.', 429)
+        return fail('Wrong email, username or password, or your account is not approved yet.')
+    # Each portal has its own sign-in page. What a user may do is still checked on every request.
+    portal = request.data.get('portal')
+    if portal == 'office' and not is_admin(user):
+        return fail('This sign-in is for administrators. Please use the team sign-in.', 403)
+    if portal == 'team' and is_admin(user):
+        return fail('Administrator accounts sign in at the Admin portal.', 403)
     request.accepted_terms = True
     login(request, user)
+    if request.data.get('remember') is False:
+        request.session.set_expiry(0)  # sign out when the browser is closed
     return ok(user=user_info(user))
 
 
@@ -165,6 +185,9 @@ def password_reset(request):
     form = PasswordResetForm(request.data)
     if not form.is_valid():
         return form_fail(form)
+    if too_many_resets(request):
+        return fail('Too many reset requests. Please wait 15 minutes and try again.', 429)
+    record(request, 'change', form.cleaned_data['email'], RESET_REQUEST)
     form.save(request=request, use_https=request.is_secure(), email_template_name='crm/reset_email.txt',
               subject_template_name='crm/reset_subject.txt',
               extra_email_context={'COMPANY_NAME': appsettings.company_name()})
@@ -219,11 +242,14 @@ def users(request):
             return fail('You cannot change this account here.')
         name = user.username
         if action in ('approve', 'disable'):
+            newly_approved = action == 'approve' and not user.is_active and not user.last_login
             user.is_active = action == 'approve'
             user.save(update_fields=['is_active'])
             if action == 'disable':
                 Session.objects.filter(session_key__in=signed_in().get(user.pk, [])).delete()
             what = 'Account approved or enabled' if action == 'approve' else 'Account disabled'
+            if newly_approved and user.email:
+                send_approval_email(request, user)
         elif action == 'reject' and not user.is_active and not user.last_login:
             user.delete()
             what = 'Account request cancelled'
@@ -253,6 +279,16 @@ def users(request):
                       'used': bool(u.last_login), 'last_login': when(u.last_login), 'joined': when(u.date_joined),
                       'sessions': len(sessions.get(u.pk, [])), 'role': 'admin' if is_admin(u) else 'marketing'}
                      for u in User.objects.select_related('profile').order_by('is_active', 'username')])
+
+
+def send_approval_email(request, user):
+    company = appsettings.company_name()
+    try:
+        send_mail(f'Your {company} account is approved',
+                  f'Hello {user.first_name or user.username},\n\nYour account has been approved. Sign in here:\n'
+                  f'{request.build_absolute_uri("/login")}\n', settings.DEFAULT_FROM_EMAIL, [user.email])
+    except Exception:  # the approval stands even if the mail server is unreachable
+        logger.exception('Could not send the approval email')
 
 
 def create_user(request):

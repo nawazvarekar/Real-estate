@@ -316,8 +316,7 @@ img.scene{display:block;width:100%;height:100%;object-fit:cover}
 .figures b{display:block;font:700 20px/1.2 var(--serif)}.figures span{font:600 10px var(--sans);letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
 .flow{flex:1;display:grid;grid-template-columns:repeat(14,minmax(0,1fr));position:relative;margin-top:14px;min-height:240px}
 .plot{position:absolute;left:0;right:0;top:34px;bottom:46px;pointer-events:none}
-.plot svg{display:block;width:100%;height:100%;overflow:visible;animation:reveal 1.1s both ease-out}
-@keyframes reveal{from{clip-path:inset(-20% 100% -20% 0)}to{clip-path:inset(-20% 0 -20% 0)}}
+.plot svg{display:block;width:100%;height:100%;overflow:visible}
 .plot .grid-line{stroke:var(--line);stroke-width:1;stroke-dasharray:4 6;vector-effect:non-scaling-stroke}
 .plot .curve{fill:none;stroke-width:3.5;stroke-linecap:round;vector-effect:non-scaling-stroke;filter:drop-shadow(0 6px 6px rgba(91,141,239,.35))}
 .day{display:flex;flex-direction:column;position:relative;color:var(--muted)}
@@ -341,7 +340,6 @@ img.scene{display:block;width:100%;height:100%;object-fit:cover}
 .today .axis{background:#1d3a66;color:#fff;border-radius:10px}.today .axis b{color:#fff}
 .intake-foot{margin-top:10px;font-size:12px;color:var(--muted);text-align:center}
 @media (max-width:600px){.axis span{font-size:8px;letter-spacing:-.2px}.today .axis{margin:0 -2px}.point em{font-size:11px}}
-@media (prefers-reduced-motion:reduce){.plot svg{animation:none}}
 /* ---------- chart controls ---------- */
 .range{display:inline-flex;align-self:flex-end;gap:2px;margin-top:10px;padding:3px;border-radius:999px;background:var(--bg)}
 .range button{background:transparent;color:var(--muted);box-shadow:none;border-radius:999px;padding:6px 14px;font-size:12px}
@@ -846,3 +844,573 @@ tbody tr:hover td,table tr:hover td{background:color-mix(in srgb,var(--ink) 3%,t
 .stage-strip.follow-strip{grid-template-columns:repeat(6,minmax(0,1fr))}.follow-strip a.on{border-color:var(--c);box-shadow:0 0 0 2px var(--c)}
 @media (max-width:1100px){.stage-strip.follow-strip{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:600px){.stage-strip.follow-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.feed .it{flex-wrap:wrap}}
+/* ---------- login ---------- */
+.label-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.label-row a{font-size:13px;font-weight:600}
+.signup-ask{margin-top:22px;padding-top:18px;border-top:1px solid var(--line);display:grid;gap:10px;text-align:center;font-size:14px;color:var(--muted)}
+.portal-switch{margin:16px 0 0;text-align:center;font-size:13px;color:var(--muted)}
+/* the Admin portal is deep wine instead of navy, so nobody mistakes one for the other */
+.shell.office .side,.shell.office .top{background:#2a0f1c}
+.auth.office .hero{background:linear-gradient(160deg,#3d1527,#1c0a13)}.auth.office .hero .slides{display:none}
+
+/* Shared workspace */
+.workspace {
+  --sidebar-width: 232px;
+  --shell-surface: #142723;
+  --shell-text: #bdcec9;
+  --shell-accent: #edcf91;
+  --welcome-surface: #19342c;
+  --welcome-text: #d9e6db;
+}
+.workspace.office {
+  --shell-surface: #30202a;
+  --shell-text: #ded0d8;
+  --welcome-surface: #422936;
+  --welcome-text: #ebdfe6;
+}
+.workspace .side, .workspace.office .side, .workspace .top, .workspace.office .top { background: var(--shell-surface); }
+.workspace .side { width: var(--sidebar-width); padding: 20px 12px 14px; }
+.workspace .side > .brand { padding: 7px 9px 23px; border-bottom: 1px solid #ffffff20; }
+.workspace .brand .mark { flex: none; animation: none; }
+.workspace .nav .lbl { color: var(--shell-text); opacity: .84; padding-inline: 10px; }
+.workspace .nav a { color: var(--shell-text); padding: 9px 10px; border-radius: 9px; }
+.workspace .nav a:hover, .workspace .nav a.on { color: #fff; background: #ffffff14; translate: none; }
+.workspace .nav a.on { box-shadow: inset 3px 0 var(--shell-accent); }
+.workspace .nav a:hover svg { scale: none; }
+.workspace .me { gap: 9px; margin-top: auto; padding: 12px 5px 2px; }
+.workspace .nav { padding-bottom: 16px; }
+.workspace .me button { margin-left: auto; flex: none; }
+.workspace .me small { color: var(--shell-text); }
+.workspace .main { margin-left: var(--sidebar-width); }
+.workspace .wrap { max-width: 1392px; padding-inline: clamp(22px, 3vw, 44px); }
+.workspace-tools { border-bottom: 1px solid var(--line); background: var(--card); }
+.workspace-tools-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 1392px;
+  min-height: 64px;
+  margin-inline: auto;
+  padding-inline: clamp(22px, 3vw, 44px);
+  color: var(--ink);
+  font-weight: 700;
+}
+.workspace-tools .workspace-icon, .workspace-mobile .workspace-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  padding: 0;
+  position: relative;
+  box-shadow: none;
+}
+.workspace-tools .workspace-icon { border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.workspace .workspace-icon:hover { transform: none; translate: none; }
+.workspace-icon span { display: grid; }
+.workspace-icon .theme-sun, [data-theme=dark] .workspace-icon .theme-moon { display: none; }
+[data-theme=dark] .workspace-icon .theme-sun { display: grid; }
+.skip-content { position: fixed; top: 10px; left: 10px; z-index: 50; translate: 0 -200%; padding: 10px 15px; border-radius: 8px; background: var(--card); color: var(--ink); }
+.skip-content:focus { translate: none; }
+.workspace main:focus { outline: none; }
+
+/* Dashboard */
+.dashboard-hero {
+  display: flex;
+  align-items: center;
+  min-height: 244px;
+  padding: clamp(24px, 3.4vw, 48px);
+  overflow: hidden;
+  border-radius: 20px;
+  background: linear-gradient(90deg, var(--welcome-surface) 36%, color-mix(in srgb, var(--welcome-surface) 82%, transparent) 58%, transparent 100%),
+    var(--welcome-surface) url('/photos/cover-heights.jpg') right 40% / 64% auto no-repeat;
+  color: #fff;
+}
+.dashboard-welcome { max-width: 67%; }
+.dashboard-welcome time { color: var(--shell-accent); font-size: 13px; font-weight: 700; }
+.dashboard-welcome h1 { margin: 6px 0 8px; color: #fff; font-size: clamp(26px, 3.1vw, 46px); line-height: 1.14; letter-spacing: -.045em; overflow-wrap: anywhere; }
+.dashboard-welcome p { margin: 0 0 20px; color: var(--welcome-text); }
+.dashboard-welcome .btn.gold { background: var(--shell-accent); color: #18221d; }
+.dashboard-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 22px; }
+.dashboard-actions .btn { padding: 9px 13px; min-height: 40px; font-size: 13px; }
+.dashboard-actions .i, .dashboard-panel-heading .i { width: 15px; height: 15px; }
+.dashboard .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.dashboard .kpi { min-height: 148px; padding: 15px; border-radius: 14px; }
+.dashboard .kpi .top2 { gap: 9px; }
+.dashboard .kpi .ic { width: 33px; height: 33px; flex: none; }
+.dashboard .kpi b { margin-top: 10px; }
+.dashboard .kpi svg.spark { height: 20px; }
+.dashboard .kpi .spark-wrap { margin-top: 5px; }
+.dashboard .kpi .spark-wrap span { max-width: 100%; }
+.dashboard-panel-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 12px; }
+.dashboard-panel-heading h3 { margin: 0; }
+.dashboard-panel-heading > a { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; }
+.dashboard-pipeline-empty { text-align: center; }
+.dashboard .donut-wrap { align-content: start; }
+.dashboard .legend { width: 100%; max-width: 290px; }
+.dashboard .legend a { padding-block: 4px; }
+.dashboard .showcase { scrollbar-width: thin !important; scrollbar-color: var(--thumb) transparent; }
+.dashboard .delta.flat { background: var(--bg); color: var(--muted); }
+.dashboard .kpi .ic { transform-origin: center; }
+.dashboard .intake-range {
+  --period-size: calc((100% - 6px) / 3);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  background: var(--bg);
+}
+.dashboard .intake-range::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 3px auto 3px 3px;
+  width: var(--period-size);
+  translate: calc(var(--period-index) * 100%) 0;
+  border-radius: inherit;
+  background: var(--shell-surface);
+}
+.dashboard .intake-range button { min-height: 36px; padding-inline: 11px; white-space: nowrap; }
+.dashboard .intake-range button.on { background: transparent; color: #fff; }
+.dashboard .intake-range button:hover { translate: none; }
+.dashboard .intake-range button:active { scale: none; }
+.dashboard .intake-range button:focus-visible { outline-offset: -2px; }
+.dashboard .donut-mid:focus-visible { outline-offset: -3px; }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  @keyframes dashboard-card-in {
+    from { opacity: 0; translate: 0 10px; scale: .987; }
+  }
+  @keyframes dashboard-spark-draw {
+    from { stroke-dashoffset: 1; }
+  }
+  @keyframes dashboard-chart-fade {
+    from { opacity: 0; }
+  }
+  @keyframes dashboard-line-sweep {
+    from { clip-path: inset(-30% 100% -30% -2%); }
+    to { clip-path: inset(-30% -2% -30% -2%); }
+  }
+  @keyframes dashboard-ring-sweep {
+    from { stroke-dasharray: 0 var(--slice-circumference); }
+  }
+
+  .workspace .wrap > .dashboard { animation: none; }
+  .dashboard .kpis > .kpi,
+  .dashboard .dashboard-analytics > .card {
+    animation: dashboard-card-in 380ms cubic-bezier(.2,.7,.2,1) backwards;
+    animation-delay: var(--card-delay, 0ms);
+  }
+  .dashboard .kpis > .kpi:nth-child(2) { --card-delay: 45ms; }
+  .dashboard .kpis > .kpi:nth-child(3) { --card-delay: 90ms; }
+  .dashboard .kpis > .kpi:nth-child(4) { --card-delay: 135ms; }
+  .dashboard .dashboard-analytics > .card { --card-delay: 85ms; }
+  .dashboard .kpi {
+    transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+  }
+  .dashboard .kpi .ic { transition: transform 200ms cubic-bezier(.2,.7,.2,1); }
+  .dashboard .kpi:is(:hover,:focus-visible) .ic { transform: translateY(-2px); }
+  .dashboard .kpi:active { transform: translateY(0) scale(.99); }
+  .dashboard .showcase .scene { transition: transform 320ms cubic-bezier(.2,.7,.2,1); }
+  .dashboard .showcase a:is(:hover,:focus-visible) .scene { transform: scale(1.035); }
+  .dashboard .spark-stroke {
+    stroke-dasharray: 1;
+    animation: dashboard-spark-draw 530ms 130ms ease-out backwards;
+  }
+  .dashboard .spark-fill { animation: dashboard-chart-fade 300ms 230ms ease-out backwards; }
+  .dashboard .intake-range::before { transition: translate 210ms cubic-bezier(.2,.7,.2,1); }
+
+  .dashboard .chart-pending .intake-series,
+  .dashboard .chart-pending .point > :is(i,em),
+  .dashboard .chart-pending .slice circle { opacity: 0; }
+  .dashboard .chart-entered .intake-series { animation: dashboard-line-sweep 520ms linear backwards; }
+  .dashboard .chart-entered .point > :is(i,em) { animation: dashboard-chart-fade 160ms var(--point-delay) ease-out backwards; }
+  .dashboard .day:is(:hover,:focus-visible) .point > :is(i,em) { opacity: 1 !important; }
+  .dashboard .chart-entered .slice circle { animation: dashboard-ring-sweep 500ms var(--slice-delay) cubic-bezier(.22,.7,.24,1) backwards; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard .kpi:hover, .dashboard .showcase a:hover { transform: none; }
+}
+
+@media (max-width: 1150px) and (min-width: 901px) {
+  .dashboard .kpi .top2 { align-items: flex-start; }
+  .dashboard .kpi .ic { width: 29px; height: 29px; }
+  .dashboard .cols:not(.even) { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+}
+
+@media (max-width: 900px) {
+  .workspace { display: block; }
+  .workspace .main { margin-left: 0; }
+  .workspace-tools { display: none; }
+  .workspace .top { height: 64px; z-index: 32; }
+  .workspace-mobile .brand { min-width: 0; margin-right: auto; }
+  .workspace-mobile .brand > div:last-child { min-width: 0; }
+  .workspace-mobile .brand b { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .workspace-icon .menu-indicator { position: absolute; top: 7px; right: 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--shell-accent); }
+  .workspace .side.menu-open {
+    display: flex;
+    position: sticky;
+    inset: 64px auto auto 0;
+    width: 100%;
+    max-height: calc(100dvh - 140px - env(safe-area-inset-bottom));
+    z-index: 31;
+    padding: 0 16px 14px;
+    box-shadow: 0 12px 22px #0003;
+    overscroll-behavior: contain;
+  }
+  .workspace .side > .brand { display: none; }
+  .workspace .bottom { background: var(--shell-surface); }
+  .workspace .bottom a { color: var(--shell-text); }
+  .workspace .bottom a.on { color: var(--shell-accent); }
+  .workspace .wrap { padding-inline: 16px; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+}
+
+@media (max-width: 620px) {
+  .dashboard-hero { min-height: 218px; background-size: auto, cover; background-position: center, center 40%; background-image: linear-gradient(90deg, var(--welcome-surface) 9%, color-mix(in srgb, var(--welcome-surface) 86%, transparent) 57%, color-mix(in srgb, var(--welcome-surface) 72%, transparent)), url('/photos/cover-heights.jpg'); }
+  .dashboard-welcome { max-width: 100%; }
+  .dashboard-welcome h1 { max-width: 19ch; }
+  .dashboard-actions { margin-bottom: 16px; }
+  .dashboard .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .dashboard .kpi { min-height: 137px; padding: 12px; }
+  .dashboard .kpi .k { font-size: 12px; }
+  .dashboard .kpi small { font-size: 11px; }
+  .dashboard .figures { width: 100%; }
+  .dashboard .figures div { flex: 1; padding-inline: 5px; }
+  .dashboard .intake-range button { min-height: 42px; }
+}
+
+@media print {
+  .workspace-tools, .skip-content { display: none !important; }
+  .workspace .main { margin: 0; }
+  .workspace .wrap { padding: 0; }
+}
+
+/* ---------- premium KPI cards ---------- mouse position comes from kpiFx.js */
+.kpi{--accent:#c9a45c;isolation:isolate;
+  background-image:linear-gradient(150deg,color-mix(in srgb,var(--accent) 20%,transparent),transparent 65%)}
+.kpi:has(.ic.g1){--accent:#4f7ff0}.kpi:has(.ic.g2){--accent:#d9a436}
+.kpi:has(.ic.g3){--accent:#1fa877}.kpi:has(.ic.g4){--accent:#e8702e}
+button.kpi.plain{background-image:linear-gradient(150deg,color-mix(in srgb,var(--accent) 20%,transparent),transparent 65%)}
+/* gradient edge */
+.kpi::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;padding:2.5px;
+  background:conic-gradient(from var(--kpi-turn,210deg),transparent 0 35%,var(--accent) 65%,#ffe7a8 85%,transparent 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  opacity:.85;transition:opacity .3s}
+/* glow under the mouse */
+.kpi::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(260px circle at var(--mx,88%) var(--my,8%),color-mix(in srgb,var(--accent) 48%,transparent),transparent 70%);
+  opacity:.7;transition:opacity .3s}
+.kpi:is(:hover,:focus-visible)::before,.kpi:is(:hover,:focus-visible)::after{opacity:1}
+.kpi .ic,.kpi .ic.g1,.kpi .ic.g2,.kpi .ic.g3,.kpi .ic.g4,[data-theme=dark] .kpi .ic{
+  background:linear-gradient(140deg,var(--accent),color-mix(in srgb,var(--accent) 60%,#0b1324));color:#fff;
+  box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 38%,transparent),inset 0 1px 0 #ffffff55}
+
+@property --kpi-turn{syntax:'<angle>';inherits:false;initial-value:210deg}
+@media screen and (prefers-reduced-motion:no-preference){
+  @keyframes kpi-turn{to{--kpi-turn:570deg}}
+  @keyframes kpi-in{from{opacity:0;translate:0 48px;scale:.8;rotate:1 0 0 -40deg}}
+  @keyframes kpi-shine{0%{translate:-130% 0}28%,100%{translate:130% 0}}
+  @keyframes kpi-float{50%{translate:0 -6px}}
+  @keyframes kpi-breathe{50%{opacity:1}}
+
+  /* cards flip up one after another */
+  .kpis{perspective:900px}
+  .kpis.kpis>.kpi.kpi{animation:kpi-in .8s cubic-bezier(.2,.9,.25,1.35) backwards;animation-delay:var(--kpi-delay,0s)}
+  .kpis>.kpi:nth-child(2){--kpi-delay:.12s}.kpis>.kpi:nth-child(3){--kpi-delay:.24s}
+  .kpis>.kpi:nth-child(4){--kpi-delay:.36s}.kpis>.kpi:nth-child(n+5){--kpi-delay:.48s}
+
+  /* always alive: turning edge, breathing glow, floating icon, repeating shine */
+  .kpi::before{animation:kpi-turn 4s linear infinite}
+  .kpi::after{animation:kpi-breathe 3s var(--kpi-delay,0s) ease-in-out infinite}
+  .kpi .ic.ic{animation:kpi-float 2.6s var(--kpi-delay,0s) ease-in-out infinite;transition:transform .35s cubic-bezier(.2,.8,.3,1.8)}
+  .kpi .top2{position:relative}
+  .kpi .top2::after{content:"";position:absolute;inset:-24px -24px -120px;pointer-events:none;
+    background:linear-gradient(105deg,transparent 34%,#ffffffa6 50%,transparent 66%);
+    translate:-130% 0;animation:kpi-shine 4.5s calc(.8s + var(--kpi-delay,0s)) ease-in-out infinite}
+  [data-theme=dark] .kpi .top2::after{background:linear-gradient(105deg,transparent 34%,#ffffff2e 50%,transparent 66%)}
+
+  /* hover */
+  .kpi.kpi,.dashboard .kpi.kpi{transition:transform .2s ease-out,box-shadow .3s,border-color .3s}
+  .kpi.kpi:is(:hover,:focus-visible){border-color:var(--accent);
+    transform:perspective(800px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-10px) scale(1.05);
+    box-shadow:0 28px 50px -12px color-mix(in srgb,var(--accent) 70%,transparent),0 0 0 1px var(--accent);z-index:2}
+  .kpi:is(:hover,:focus-visible)::before{animation-duration:1.4s}
+  .kpi:is(:hover,:focus-visible) .ic.ic{transform:rotate(-14deg) scale(1.3)}
+  .kpi b{transform-origin:left;transition:scale .3s cubic-bezier(.2,.8,.3,1.8),color .3s}
+  .kpi:is(:hover,:focus-visible) b{scale:1.14;color:color-mix(in srgb,var(--accent) 65%,var(--ink))}
+}
+@media print{.kpi::before,.kpi::after{display:none}}
+
+/* ---------- animated graphs ---------- on the Dashboard */
+@media screen and (prefers-reduced-motion:no-preference){
+  @keyframes graph-rise{from{scale:1 0;opacity:0}}
+  @keyframes graph-glow{50%{filter:drop-shadow(0 0 10px #7c5cd6)}}
+  @keyframes graph-drop{from{opacity:0;translate:0 -28px;scale:.2}}
+  @keyframes graph-ping{from{opacity:.9;scale:1}to{opacity:0;scale:3.6}}
+  @keyframes graph-donut{from{opacity:0;scale:.55}}
+  @keyframes graph-shimmer{from{background-position:200% 0,0 0}to{background-position:-100% 0,0 0}}
+
+  /* lead intake: line draws, area rises, points drop in, line keeps glowing */
+  .dashboard .chart-entered .intake-series{animation:dashboard-line-sweep 1.6s cubic-bezier(.45,.05,.35,1) backwards}
+  .dashboard .chart-entered .intake-series path:not(.curve){transform-box:fill-box;transform-origin:bottom;animation:graph-rise 1.4s .5s cubic-bezier(.2,.9,.25,1.25) backwards}
+  .dashboard .chart-entered .curve{animation:graph-glow 2.4s 1.6s ease-in-out infinite}
+  .dashboard .chart-entered .point>:is(i,em){animation:graph-drop .55s calc(var(--point-delay) * 3) cubic-bezier(.2,.9,.3,1.7) backwards}
+  .dashboard .chart-entered .today .point::after{content:"";position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;
+    border:2px solid #d3a84f;pointer-events:none;opacity:0;animation:graph-ping 1.6s 1.8s ease-out infinite}
+
+  /* pipeline donut: grows in, slices sweep one by one, legend follows */
+  .dashboard .donut-wrap.chart-entered>svg{animation:graph-donut .8s cubic-bezier(.2,.9,.25,1.4) backwards}
+  .dashboard .chart-entered .slice circle{animation:dashboard-ring-sweep 1.2s calc(.2s + var(--slice-delay) * 5) cubic-bezier(.3,.8,.25,1) backwards}
+  .dashboard .chart-entered .legend a{animation:slide-in .5s .4s ease-out backwards}
+  .dashboard .chart-entered .legend a:nth-child(2){animation-delay:.52s}.dashboard .chart-entered .legend a:nth-child(3){animation-delay:.64s}
+  .dashboard .chart-entered .legend a:nth-child(4){animation-delay:.76s}.dashboard .chart-entered .legend a:nth-child(5){animation-delay:.88s}
+  .dashboard .chart-entered .legend a:nth-child(n+6){animation-delay:1s}
+
+  /* trend line in the first KPI card */
+  .dashboard .spark-stroke{filter:drop-shadow(0 0 3px #c9a45c);animation:dashboard-spark-draw 1.5s .6s ease-in-out backwards}
+  .dashboard .spark-fill{animation:dashboard-chart-fade .8s 1.4s ease-out backwards}
+
+  /* bars: grow, then a light keeps running along them */
+  .track .bar{
+    background-image:linear-gradient(100deg,transparent 35%,#ffffffb3 50%,transparent 65%),linear-gradient(90deg,var(--gold),var(--gold2));
+    background-size:50% 100%,100% 100%;background-repeat:no-repeat;
+    animation:grow-x 1.4s .3s cubic-bezier(.2,.9,.25,1.2) backwards,graph-shimmer 2.4s 1.7s linear infinite}
+  .stock i{transform-origin:left;animation:grow-x 1.1s .3s cubic-bezier(.2,.9,.25,1.2) backwards}
+  .stock i:nth-child(2){animation-delay:.5s}.stock i:nth-child(3){animation-delay:.7s}.stock i:nth-child(4){animation-delay:.9s}
+}
+
+/* ---------- the same look on every page ---------- */
+/* tiles and record cards */
+.stat,.stage-strip a,.lead-tiles button,.status-tiles>*,.lead-card,.person,.deal,.lc{--accent:var(--c,#c9a45c);
+  background-image:linear-gradient(150deg,color-mix(in srgb,var(--accent) 18%,transparent),transparent 65%)}
+.person{--accent:#4f7ff0}.person.boss{--accent:#c9a45c}
+.deal{--accent:#e0a03a}.deal.completed{--accent:#1f9d6b}.deal.cancelled{--accent:#d9534f}
+.proj{--accent:#c9a45c}
+/* larger panels: colour only, so tables and forms stay easy to use */
+.card:not(.lead-card,.person,.deal,.proj,.call-card,.scroll){
+  background-image:linear-gradient(160deg,color-mix(in srgb,#4f7ff0 7%,transparent),transparent 180px),
+    linear-gradient(200deg,color-mix(in srgb,#c9a45c 10%,transparent),transparent 220px)}
+
+@media screen and (prefers-reduced-motion:no-preference){
+  .card{transition:border-color .3s,box-shadow .3s}
+  .card:not(.lead-card,.person,.deal,.proj,.call-card):hover{border-color:color-mix(in srgb,#c9a45c 65%,var(--line));
+    box-shadow:0 18px 40px -18px #c9a45c80,var(--shadow)}
+
+  :is(.stage-strip,.status-tiles,.lead-cards,.projects)>*,.deal.deal,.person.person{animation-name:kpi-in;animation-duration:.7s}
+
+  :is(.stat,.stage-strip a,.lead-tiles button,.status-tiles>*,.lead-card,.person,.deal,.proj,.lc){
+    transition:transform .2s ease-out,box-shadow .3s,border-color .3s}
+  :is(.stat,.stage-strip a,.lead-tiles button,.status-tiles>*,.lead-card,.person,.deal,.proj,.lc):is(:hover,:focus-visible){
+    border-color:var(--accent);box-shadow:0 24px 44px -14px color-mix(in srgb,var(--accent) 65%,transparent),0 0 0 1px var(--accent)}
+  :is(.stat,.stage-strip a,.lead-tiles button,.status-tiles>*,.lead-card,.person,.deal):is(:hover,:focus-visible){
+    background-image:radial-gradient(240px circle at var(--mx,80%) var(--my,10%),color-mix(in srgb,var(--accent) 42%,transparent),transparent 70%)}
+  /* small tiles tilt fully, big cards half as much so text stays readable */
+  :is(.stat.stat,.stage-strip a,.lead-tiles button,.status-tiles>*):is(:hover,:focus-visible){
+    transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-7px) scale(1.05)}
+  :is(.lead-card.lead-card,.person.person,.deal.deal,.proj.proj):is(:hover,:focus-visible){
+    transform:perspective(900px) rotateX(calc(var(--rx,0deg) * .5)) rotateY(calc(var(--ry,0deg) * .5)) translateY(-8px) scale(1.02)}
+  .lc.lc:hover{transform:translateY(-4px) scale(1.03)}
+
+  /* thin bars inside tiles, and the payment ring */
+  :is(.stage-strip,.status-tiles) .track div{transform-origin:left;animation:grow-x 1.4s .35s cubic-bezier(.2,.9,.25,1.2) backwards}
+  .pay-ring .front{animation:ring-fill 1.8s .3s cubic-bezier(.3,.8,.25,1) backwards;filter:drop-shadow(0 0 5px #e4c98a)}
+}
+
+/* ---------- every card, every page: the KPI card animation ---------- */
+@media screen and (prefers-reduced-motion:no-preference){
+  @keyframes card-shine{0%{background-position:100% 0,0 0,0 0}28%,100%{background-position:0% 0,0 0,0 0}}
+  @keyframes card-sweep{0%{translate:-130% 0}28%,100%{translate:130% 0}}
+  :where(:is(.card,.stat,.stage-strip a,.lead-tiles button,.status-tiles>*,.colm,.showcase a,.figs>*,.figures>div,.brief>div,.units4>a,.hero-banner,.dashboard-hero,.brochure .configs>div),:is(.lc,.tile)){position:relative;--accent:var(--c,#c9a45c);--shine:#ffffffa6}
+  [data-theme=dark] :where(:is(.card,.stat,.stage-strip a,.lead-tiles button,.status-tiles>*,.colm,.showcase a,.figs>*,.figures>div,.brief>div,.units4>a,.hero-banner,.dashboard-hero,.brochure .configs>div)){--shine:#ffffff24}
+  .card:where(:not(.lead-card,.person,.deal,.proj)){--accent:#c9a45c}
+
+  /* flip in, one after another */
+  :is(.card,.stat,.stage-strip a,.lead-tiles button,.status-tiles>*,.colm,.showcase a,.figs>*,.figures>div,.brief>div,.units4>a,.hero-banner,.dashboard-hero,.brochure .configs>div):not(#_){animation:kpi-in .8s cubic-bezier(.2,.9,.25,1.35) var(--in,0s) backwards}
+  :is(.card,.stat,.stage-strip a,.lead-tiles button,.status-tiles>*,.colm,.showcase a,.figs>*,.figures>div,.brief>div,.units4>a,.hero-banner,.dashboard-hero,.brochure .configs>div):nth-child(2){--in:.1s}:is(.card,.stat,.stage-strip a,.lead-tiles button,.status-tiles>*,.colm,.showcase a,.figs>*,.figures>div,.brief>div,.units4>a,.hero-banner,.dashboard-hero,.brochure .configs>div):nth-child(3){--in:.2s}:is(.card,.stat,.stage-strip a,.lead-tiles button,.status-tiles>*,.colm,.showcase a,.figs>*,.figures>div,.brief>div,.units4>a,.hero-banner,.dashboard-hero,.brochure .configs>div):nth-child(4){--in:.3s}:is(.card,.stat,.stage-strip a,.lead-tiles button,.status-tiles>*,.colm,.showcase a,.figs>*,.figures>div,.brief>div,.units4>a,.hero-banner,.dashboard-hero,.brochure .configs>div):nth-child(n+5){--in:.4s}
+
+  /* repeating shine and glow that follows the mouse */
+  :is(.card,.stat,.stage-strip a,.lead-tiles button,.status-tiles>*,.colm,.showcase a,.figs>*,.figures>div,.brief>div,.units4>a):not(#_){
+    background-image:linear-gradient(105deg,transparent 40%,var(--shine) 50%,transparent 60%),
+      radial-gradient(260px circle at var(--mx,88%) var(--my,8%),color-mix(in srgb,var(--accent) 22%,transparent),transparent 70%),
+      linear-gradient(150deg,color-mix(in srgb,var(--accent) 16%,transparent),transparent 65%);
+    background-size:250% 100%,100% 100%,100% 100%;background-repeat:no-repeat;background-position:100% 0,0 0,0 0;
+    animation:kpi-in .8s cubic-bezier(.2,.9,.25,1.35) var(--in,0s) backwards,card-shine 4.5s calc(1s + var(--in,0s)) ease-in-out infinite}
+  :is(.hero-banner,.dashboard-hero):not(#_){overflow:hidden}
+  :is(.hero-banner,.dashboard-hero):not(#_)::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(105deg,transparent 40%,#ffffff2e 50%,transparent 60%);translate:-130% 0;animation:card-sweep 5s 1s ease-in-out infinite}
+
+  /* turning gradient edge */
+  :is(.card,.stat,.stage-strip a,.lead-tiles button,.status-tiles>*,.colm,.showcase a,.figs>*,.figures>div,.brief>div,.units4>a,.hero-banner,.dashboard-hero,.brochure .configs>div):not(#_)::after,:is(.lc,.tile):not(#_):hover::after{content:"";display:block;position:absolute;inset:0;width:auto;height:auto;z-index:1;
+    pointer-events:none;border-radius:inherit;padding:2px;
+    background:conic-gradient(from var(--kpi-turn,210deg),transparent 0 35%,var(--accent) 65%,#ffe7a8 85%,transparent 100%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+    animation:kpi-turn 4s linear infinite}
+
+  /* floating icons and faces */
+  :is(.stat .ic,.face,.bigav,.login-mark,.datebox):not(#_){animation:kpi-float 2.6s ease-in-out infinite}
+
+  /* hover: lift, tilt and coloured shadow */
+  :is(.card,.stat,.stage-strip a,.lead-tiles button,.status-tiles>*,.colm,.showcase a,.figs>*,.figures>div,.brief>div,.units4>a,.hero-banner,.dashboard-hero,.brochure .configs>div):not(#_),:is(.lc,.tile):not(#_){transition:transform .2s ease-out,box-shadow .3s,border-color .3s}
+  :is(.card,.stat,.stage-strip a,.lead-tiles button,.status-tiles>*,.colm,.showcase a,.figs>*,.figures>div,.brief>div,.units4>a,.hero-banner,.dashboard-hero,.brochure .configs>div):not(#_):hover,:is(.lc,.tile):not(#_):hover{border-color:var(--accent);
+    box-shadow:0 28px 50px -14px color-mix(in srgb,var(--accent) 65%,transparent),0 0 0 1px var(--accent)}
+  :is(.card,.stat,.stage-strip a,.lead-tiles button,.status-tiles>*,.colm,.showcase a,.figs>*,.figures>div,.brief>div,.units4>a,.hero-banner,.dashboard-hero,.brochure .configs>div):not(#_):hover::after{animation-duration:1.4s}
+  /* wide panels tilt less than small tiles, and hold still while you type in them */
+  :is(.card:not(.lead-card,.person,.deal,.proj),.colm,.hero-banner,.dashboard-hero):not(#_):hover:not(:focus-within){
+    transform:perspective(1200px) rotateX(calc(var(--rx,0deg) * .2)) rotateY(calc(var(--ry,0deg) * .2)) translateY(-6px) scale(1.008)}
+  :is(.showcase a,.figs>*,.figures>div,.brief>div,.units4>a,.brochure .configs>div,.tile):not(#_):hover{
+    transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-7px) scale(1.05)}
+}
+
+/* ---------- the rest: small boxes, list rows and the brochure ---------- */
+@media screen and (prefers-reduced-motion:no-preference){
+  :where(:is(.lc,.tile,.person dl div,.price-box,.highlights div,.amenities figure,.types button,.themes button,.cover-hero,.drop-zone,.doc-grid label,.lead-preview dl div,.note-strip,.tl.rich .ev,.brochure .facts div,.brochure .amen div,.brochure .why li,.brochure section.visit,.brochure .gallery>*,.hero li,.msg,.admin-panel .tabs,.schedule li,.plan-bar)){position:relative;--accent:var(--c,#c9a45c);--shine:#ffffff8c}
+  [data-theme=dark] :where(:is(.lc,.tile,.person dl div,.price-box,.highlights div,.amenities figure,.types button,.themes button,.cover-hero,.drop-zone,.doc-grid label,.lead-preview dl div,.note-strip,.tl.rich .ev,.brochure .facts div,.brochure .amen div,.brochure .why li,.brochure section.visit,.brochure .gallery>*,.hero li,.msg,.admin-panel .tabs,.schedule li,.plan-bar)){--shine:#ffffff24}
+  @keyframes box-shine{0%{background-position:100% 0}28%,100%{background-position:0% 0}}
+
+  :is(.lc,.tile,.person dl div,.price-box,.highlights div,.amenities figure,.types button,.themes button,.cover-hero,.drop-zone,.doc-grid label,.lead-preview dl div,.note-strip,.tl.rich .ev,.brochure .facts div,.brochure .amen div,.brochure .why li,.brochure section.visit,.brochure .gallery>*,.hero li,.msg,.admin-panel .tabs,.schedule li,.plan-bar):not(#_){animation:kpi-in .8s cubic-bezier(.2,.9,.25,1.35) var(--in,0s) backwards;transition:transform .2s ease-out,box-shadow .3s}
+  :is(.lc,.tile,.person dl div,.price-box,.highlights div,.amenities figure,.types button,.themes button,.cover-hero,.drop-zone,.doc-grid label,.lead-preview dl div,.note-strip,.tl.rich .ev,.brochure .facts div,.brochure .amen div,.brochure .why li,.brochure section.visit,.brochure .gallery>*,.hero li,.msg,.admin-panel .tabs,.schedule li,.plan-bar):nth-child(2){--in:.08s}:is(.lc,.tile,.person dl div,.price-box,.highlights div,.amenities figure,.types button,.themes button,.cover-hero,.drop-zone,.doc-grid label,.lead-preview dl div,.note-strip,.tl.rich .ev,.brochure .facts div,.brochure .amen div,.brochure .why li,.brochure section.visit,.brochure .gallery>*,.hero li,.msg,.admin-panel .tabs,.schedule li,.plan-bar):nth-child(3){--in:.16s}:is(.lc,.tile,.person dl div,.price-box,.highlights div,.amenities figure,.types button,.themes button,.cover-hero,.drop-zone,.doc-grid label,.lead-preview dl div,.note-strip,.tl.rich .ev,.brochure .facts div,.brochure .amen div,.brochure .why li,.brochure section.visit,.brochure .gallery>*,.hero li,.msg,.admin-panel .tabs,.schedule li,.plan-bar):nth-child(4){--in:.24s}:is(.lc,.tile,.person dl div,.price-box,.highlights div,.amenities figure,.types button,.themes button,.cover-hero,.drop-zone,.doc-grid label,.lead-preview dl div,.note-strip,.tl.rich .ev,.brochure .facts div,.brochure .amen div,.brochure .why li,.brochure section.visit,.brochure .gallery>*,.hero li,.msg,.admin-panel .tabs,.schedule li,.plan-bar):nth-child(n+5){--in:.32s}
+  :is(.lc,.tile,.person dl div,.price-box,.highlights div,.amenities figure,.types button,.themes button,.cover-hero,.drop-zone,.doc-grid label,.lead-preview dl div,.note-strip,.tl.rich .ev,.brochure .facts div,.brochure .amen div,.brochure .why li,.brochure section.visit,.brochure .gallery>*,.hero li,.msg,.admin-panel .tabs,.schedule li,.plan-bar):not(#_)::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;padding:2px;
+    background:conic-gradient(from var(--kpi-turn,210deg),transparent 0 35%,var(--accent) 65%,#ffe7a8 85%,transparent 100%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+    animation:kpi-turn 4s linear infinite}
+  :is(.lc,.tile,.person dl div,.price-box,.highlights div,.amenities figure,.types button,.themes button,.cover-hero,.drop-zone,.doc-grid label,.lead-preview dl div,.note-strip,.brochure .facts div,.brochure .why li,.brochure section.visit,.brochure .gallery>*,.hero li,.msg,.admin-panel .tabs,.plan-bar):not(#_)::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;
+    background:linear-gradient(105deg,transparent 40%,var(--shine) 50%,transparent 60%) no-repeat 100% 0/250% 100%;
+    animation:box-shine 4.5s calc(1s + var(--in,0s)) ease-in-out infinite}
+  :is(.lc,.tile,.person dl div,.price-box,.highlights div,.amenities figure,.types button,.themes button,.cover-hero,.drop-zone,.doc-grid label,.lead-preview dl div,.note-strip,.tl.rich .ev,.brochure .facts div,.brochure .amen div,.brochure .why li,.brochure section.visit,.brochure .gallery>*,.hero li,.msg,.admin-panel .tabs,.schedule li,.plan-bar):not(#_):hover{transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-5px) scale(1.03);
+    box-shadow:0 20px 36px -14px color-mix(in srgb,var(--accent) 65%,transparent),0 0 0 1px var(--accent);z-index:2}
+
+  /* rows in lists, chats and tables: slide in and light up */
+  :is(.feed .it,.follow-row,.logrow,.chat .line p,tbody tr):not(#_){animation:slide-in .5s ease-out backwards;transition:translate .2s,background-color .2s,box-shadow .2s}
+  :is(.feed .it,.follow-row,.logrow,.chat .line p,tbody tr):nth-child(2){animation-delay:.06s}:is(.feed .it,.follow-row,.logrow,.chat .line p,tbody tr):nth-child(3){animation-delay:.12s}:is(.feed .it,.follow-row,.logrow,.chat .line p,tbody tr):nth-child(4){animation-delay:.18s}:is(.feed .it,.follow-row,.logrow,.chat .line p,tbody tr):nth-child(n+5){animation-delay:.24s}
+  :is(.feed .it,.follow-row,.logrow):not(#_):hover{translate:8px 0;box-shadow:inset 3px 0 0 #c9a45c;background-color:color-mix(in srgb,#c9a45c 10%,transparent)}
+  tbody tr:hover td{background:color-mix(in srgb,#c9a45c 12%,transparent)}
+}
+
+/* ---------- login, sign-up and password pages ---------- */
+@media screen and (prefers-reduced-motion:no-preference){
+  @keyframes auth-rings{50%{scale:1.18;opacity:.5}}
+  @keyframes auth-gold{to{background-position:-200% 0}}
+  @keyframes auth-aurora{50%{background-position:60% 40%,40% 60%,0 0}}
+  @keyframes auth-button{0%{background-position:150% 0,0 0}30%,100%{background-position:-50% 0,0 0}}
+
+  .hero::before{animation:auth-rings 5s ease-in-out infinite}
+  .hero h1{animation:rise .8s .15s cubic-bezier(.2,.7,.2,1) backwards}
+  .hero h1+p{animation:rise .8s .3s cubic-bezier(.2,.7,.2,1) backwards}
+  .hero h1 em{background:linear-gradient(90deg,#c9a45c,#fff3cf,#c9a45c,#fff3cf,#c9a45c) 0 0/200% 100%;
+    -webkit-background-clip:text;background-clip:text;color:transparent;animation:auth-gold 4s linear infinite}
+  .hero li:nth-child(1){--in:.45s}.hero li:nth-child(2){--in:.6s}.hero li:nth-child(3){--in:.75s}
+  .hero li svg{animation:kpi-float 2.6s ease-in-out infinite}
+  /* colour drifting behind the sign-in card */
+  .authr{background-size:160% 160%,160% 160%,100% 100%;animation:auth-aurora 12s ease-in-out infinite}
+  .authr .input-icon{transition:translate .2s}.authr .input-icon:focus-within{translate:0 -2px}
+  .authr button[type=submit]:not(:disabled){
+    background-image:linear-gradient(105deg,transparent 40%,#ffffff59 50%,transparent 60%),linear-gradient(180deg,#1d3a66,#0b1b33);
+    background-size:250% 100%,100% 100%;background-repeat:no-repeat;animation:auth-button 3.5s 1.2s ease-in-out infinite}
+}
+
+/* ---------- animated sidebar and phone tab bar ---------- */
+@media screen and (prefers-reduced-motion:no-preference){
+  @keyframes side-aurora{50%{background-position:80% 100%,20% 0}}
+  @keyframes side-shine{0%{background-position:150% 0,0 0}30%,100%{background-position:-50% 0,0 0}}
+  @keyframes side-glow{50%{box-shadow:inset 3px 0 var(--shell-accent),0 0 22px color-mix(in srgb,var(--shell-accent) 55%,transparent)}}
+  @keyframes side-logo{50%{translate:0 -3px;box-shadow:0 0 22px #e4c98acc}}
+  @keyframes side-wiggle{30%{rotate:-18deg;scale:1.35}65%{rotate:12deg;scale:1.25}}
+  @keyframes side-badge{50%{scale:1.22;box-shadow:0 0 0 5px #e0612b33}}
+
+  /* slow colour drifting behind the menu */
+  .workspace .side:not(#_){
+    background-image:radial-gradient(260px 260px at 50% 50%,color-mix(in srgb,var(--shell-accent) 22%,transparent),transparent 70%),
+      radial-gradient(240px 300px at 50% 50%,#4f7ff033,transparent 70%);
+    background-size:200% 200%,220% 220%;background-position:0 0,100% 100%;background-repeat:no-repeat;
+    animation:side-aurora 14s ease-in-out infinite}
+  .workspace .side .brand .mark:not(#_),.workspace-mobile .brand .mark:not(#_){animation:side-logo 2.8s ease-in-out infinite}
+
+  /* menu items slide in one by one */
+  .workspace .side .nav>*:not(#_){animation:slide-in .5s ease-out backwards}
+  .side .nav>:nth-child(2){animation-delay:.05s!important}.side .nav>:nth-child(3){animation-delay:.1s!important}
+  .side .nav>:nth-child(4){animation-delay:.15s!important}.side .nav>:nth-child(5){animation-delay:.2s!important}
+  .side .nav>:nth-child(6){animation-delay:.25s!important}.side .nav>:nth-child(7){animation-delay:.3s!important}
+  .side .nav>:nth-child(8){animation-delay:.35s!important}.side .nav>:nth-child(9){animation-delay:.4s!important}
+  .side .nav>:nth-child(n+10){animation-delay:.45s!important}
+
+  .workspace .side .nav a:not(#_){position:relative;transition:translate .25s cubic-bezier(.2,.8,.3,1.6),background-color .25s,color .25s,box-shadow .25s}
+  .workspace .side .nav a:not(#_):hover{translate:7px 0;color:#fff;
+    background-image:linear-gradient(90deg,color-mix(in srgb,var(--shell-accent) 32%,transparent),transparent)}
+  .workspace .side .nav a:not(#_):hover svg{color:var(--shell-accent);animation:side-wiggle .6s ease-in-out}
+
+  /* current page: glowing pill with a light running across it */
+  .workspace .side .nav a.on:not(#_){color:#fff;
+    background-image:linear-gradient(105deg,transparent 40%,#ffffff40 50%,transparent 60%),
+      linear-gradient(90deg,color-mix(in srgb,var(--shell-accent) 38%,transparent),#ffffff0d);
+    background-size:250% 100%,100% 100%;background-repeat:no-repeat;
+    animation:side-shine 3.5s ease-in-out infinite,side-glow 2.4s ease-in-out infinite}
+  .workspace .side .nav a.on svg{color:var(--shell-accent);animation:kpi-float 2s ease-in-out infinite}
+
+  .side .badge-n,.bottom .badge-n{animation:side-badge 1.4s ease-in-out infinite}
+  .workspace .side .me .av{animation:side-logo 3.2s ease-in-out infinite}
+
+  /* phone tab bar */
+  .workspace .bottom a svg{transition:scale .25s,translate .25s}
+  .workspace .bottom a:active svg{scale:1.35}
+  .workspace .bottom a.on svg{animation:kpi-float 2s ease-in-out infinite;filter:drop-shadow(0 0 6px var(--shell-accent))}
+}
+
+/* "Our projects" cards sit close together in a scrolling row: glow and picture zoom only, so they never cover each other or get cut off */
+.dashboard .showcase{padding:8px 3px 14px;scroll-padding-inline:3px}
+@media screen and (prefers-reduced-motion:no-preference){
+  .dashboard .showcase a:not(#_):not(#_):hover{transform:none;box-shadow:0 10px 18px -10px #c9a45c,0 0 0 1px var(--accent)}
+  /* the panel around them holds still, so the two movements do not stack */
+  .dashboard .card:has(>.showcase):not(#_):not(#_):hover{transform:none}
+}
+
+/* ---------- hover fixes ---------- keep this after the animation blocks */
+@media screen and (prefers-reduced-motion:no-preference){
+  /* nothing lifts away from the mouse (that made cards flicker): small cards grow in place instead */
+  :is(.kpi,.stat,.stage-strip a,.lead-tiles button,.status-tiles>*,.figures>div,.figs>*,.brief>div,.units4>a,.person dl div,.price-box,.highlights div,.amenities figure,.types button,.themes button,.lead-preview dl div,.brochure .facts div,.brochure .amen div,.brochure .why li,.brochure .configs>div,.brochure .gallery>*,.tile,.lc,.lead-card,.deal,.proj,.person:not(:has(button,select,input))):not(#_):not(#_):not(#_):hover{translate:none;transform:perspective(900px) rotateX(calc(var(--rx,0deg) * .3)) rotateY(calc(var(--ry,0deg) * .3)) scale(1.025)}
+  /* panels, forms, tables and rows only glow, so their buttons and fields never move */
+  :is(.card:not(.lead-card,.deal,.proj,.person),.person:has(button,select,input),.colm,.hero-banner,.dashboard-hero,.cover-hero,.admin-panel .tabs,.drop-zone,.doc-grid label,.schedule li,.note-strip,.msg,.tl.rich .ev,.plan-bar,.brochure section.visit,.feed .it,.follow-row,.logrow):not(#_):not(#_):not(#_):hover{transform:none;translate:none}
+}
+/* a scrolling table would drag the turning edge along with its rows */
+.card.scroll:not(#_):not(#_):not(#_)::after{display:none}
+/* the menu item you leave must not slide in again */
+@media screen and (prefers-reduced-motion:no-preference){
+  .workspace .side .nav a.on:not(#_):not(#_):not(#_){animation:slide-in .5s ease-out backwards,side-shine 3.5s ease-in-out infinite,side-glow 2.4s ease-in-out infinite}
+}
+/* touch screens have no hover: a tapped card must not stay enlarged */
+@media (hover:none){
+  :is(.kpi,.stat,.stage-strip a,.lead-tiles button,.status-tiles>*,.figures>div,.figs>*,.brief>div,.units4>a,.person dl div,.price-box,.highlights div,.amenities figure,.types button,.themes button,.lead-preview dl div,.brochure .facts div,.brochure .amen div,.brochure .why li,.brochure .configs>div,.brochure .gallery>*,.tile,.lc,.lead-card,.deal,.proj,.person:not(:has(button,select,input))):not(#_):not(#_):not(#_):hover,:is(.card:not(.lead-card,.deal,.proj,.person),.person:has(button,select,input),.colm,.hero-banner,.dashboard-hero,.cover-hero,.admin-panel .tabs,.drop-zone,.doc-grid label,.schedule li,.note-strip,.msg,.tl.rich .ev,.plan-bar,.brochure section.visit,.feed .it,.follow-row,.logrow):not(#_):not(#_):not(#_):hover,.showcase a:not(#_):not(#_):not(#_):hover{transform:none;translate:none}
+}
+
+/* ---------- every screen size ---------- */
+.dashboard .cols>*{min-width:0}
+.dashboard .cols>div:not(.card){grid-template-columns:minmax(0,1fr)}
+.dashboard .units4{grid-template-columns:repeat(auto-fit,minmax(76px,1fr))}
+/* iPhone and iPad zoom the page when a field with small text is tapped */
+@supports (-webkit-touch-callout:none){input,select,textarea{font-size:16px!important}}
+
+/* very small screens such as watches: one column, nothing wider than the screen */
+@media (max-width:300px){
+  .auth,.auth>*,.wrap,.wrap *{min-width:0!important}
+  .auth{grid-template-columns:minmax(0,1fr)}
+  .hero{padding:16px 10px!important}.hero h1{font-size:20px!important}.authr{padding:10px 6px!important}.authr .card{padding:14px!important}
+  .workspace .wrap{padding-inline:8px}
+  .card,.hero-banner,.dashboard-hero{padding:12px!important}
+  .kpis,.dashboard .kpis,.cols,.grid,.requests,.people,.projects,.lead-cards,.brief,.set-fields,.doc-grid,.highlights,.amenities,.figs,
+  .stage-strip.stage-strip.stage-strip,.status-tiles,.types,.themes,.person dl,.intake-grid,.settings,.follow-grid{grid-template-columns:minmax(0,1fr)!important}
+  .row,.filters,.pagehead,.pills,.figures,.acts,li .head,.schedule li>div,.deal header,.deal footer{flex-wrap:wrap!important}
+  .filters>*,.row>input,.row>select,input,select,textarea{max-width:100%!important;width:100%}
+  input[type=checkbox],input[type=radio]{width:auto}
+  .btn,button{white-space:normal}
+  .card:has(>table){overflow-x:auto}
+  h1{font-size:20px!important}h2{font-size:18px!important}
+  .flow .axis span,.flow .point em{display:none}
+  /* phone tab bar swipes sideways instead of running off the screen */
+  .workspace .bottom{left:4px;right:4px;overflow-x:auto;justify-content:flex-start}
+  .workspace .bottom>*{flex:0 0 52px}
+}
+@media (max-width:300px){.pagehead>*{flex:1 1 100%;max-width:100%}.pagehead .row>*{flex:1 1 100%;margin-inline:0}}
+@media (max-width:300px){
+  .workspace .bottom{bottom:3px;padding-block:2px}.workspace .bottom a{font-size:0;padding-block:5px}.workspace .bottom>*{flex-basis:36px}
+  .workspace-mobile .brand>div:last-child{display:none}
+}

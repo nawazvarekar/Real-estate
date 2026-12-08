@@ -44,5 +44,7 @@ Check it: `docker compose ps` and `docker compose logs backend`.
 
 - Put HTTPS in front (for example Caddy or nginx with a certificate), then set `HTTPS=1`.
   Over plain http, passwords travel unencrypted.
-- Password reset emails are only printed in the backend log; no mail server is configured.
+- To send real email, fill in the `EMAIL_...` lines of `.env` (see `.env.example`), restart, then test with
+  `docker compose exec backend python manage.py sendtestemail you@example.com`.
+  Until then, emails are only printed in the backend log.
 - Delete `import/db.sqlite3` after the first start.

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e4c98a"/>
+      <stop offset="1" stop-color="#c9a45c"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#0b1b33"/>
+  <!-- three towers on a ground line -->
+  <path fill="url(#gold)" d="M10 52V30l12-6v28zM25 52V16l14-7v43zM42 52V26l12 6v20zM8 52h48v4H8z"/>
+  <path fill="#0b1b33" d="M29 21h6v4h-6zM29 30h6v4h-6zM29 39h6v4h-6zM14 34h4v4h-4zM14 43h4v4h-4zM46 36h4v4h-4zM46 44h4v4h-4z"/>
+</svg>

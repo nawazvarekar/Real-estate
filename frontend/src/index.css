@@ -846,21 +846,3 @@ tbody tr:hover td,table tr:hover td{background:color-mix(in srgb,var(--ink) 3%,t
 .stage-strip.follow-strip{grid-template-columns:repeat(6,minmax(0,1fr))}.follow-strip a.on{border-color:var(--c);box-shadow:0 0 0 2px var(--c)}
 @media (max-width:1100px){.stage-strip.follow-strip{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:600px){.stage-strip.follow-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.feed .it{flex-wrap:wrap}}
-/* ---------- dashboard ---------- */
-.dash .dash-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding-bottom:18px;margin-bottom:20px;border-bottom:1px solid var(--line)}
-.dash .dash-head h2{margin:2px 0 0;font-size:28px}.dash .acts{display:flex;gap:10px;flex-wrap:wrap}
-.dash h3.section{margin:26px 0 12px;font-size:13px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted)}
-.dash .todos{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
-.dash .todo{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow);min-width:0}
-.dash .todo header{display:flex;justify-content:space-between;align-items:center;gap:8px}.dash .todo h3{margin:0;font-size:15px}
-.dash .todo header b{font-size:24px;color:var(--c)}.dash .todo ul{list-style:none;margin:6px 0 0;padding:0}
-.dash .todo li{border-top:1px solid var(--line)}.dash .todo li a{display:block;padding:8px 0;color:var(--ink)}
-.dash .todo li span{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dash .todo .more{font-size:13px;font-weight:600}
-.dash .money-card{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px;padding:22px 24px;border-radius:18px;background:linear-gradient(135deg,#0b1b33,#1d3a66);color:#fff}
-.dash .money-card:hover{color:#fff}.dash .money-card span{display:block;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:#aebcd3}
-.dash .money-card b{display:block;margin:6px 0 2px;font-size:26px;color:#e4c98a}.dash .money-card small{color:#aebcd3}
-.dash .money-card .late b{color:#ff9d86}
-.dash .money-card .progress{grid-column:1/-1;display:block;height:6px;border-radius:6px;background:rgba(255,255,255,.14);overflow:hidden}
-.dash .money-card .progress i{display:block;height:100%;background:linear-gradient(90deg,#c9a45c,#e4c98a)}
-.dash .recent{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.dash .recent small{color:var(--muted)}

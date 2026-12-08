@@ -49,13 +49,23 @@ jobs:
     concurrency: production
     steps:
       - name: Deploy over SSH
+        shell: bash
         env:
           SSH_KEY: ${{ secrets.SSH_KEY }}
           KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
-          TARGET: ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
         run: |
+          fail() { echo "::error::$1"; exit 1; }
+          for name in SSH_KEY KNOWN_HOSTS SSH_HOST SSH_USER; do
+            [ -n "${!name}" ] || fail "Secret for $name is empty or missing."
+          done
+          host="$(printf %s "$SSH_HOST" | tr -d '[:space:]')"
+          user="$(printf %s "$SSH_USER" | tr -d '[:space:]')"
           install -m 700 -d ~/.ssh
-          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/deploy
           chmod 600 ~/.ssh/deploy
-          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
-          ssh -i ~/.ssh/deploy "$TARGET" "$GITHUB_SHA"
+          printf '%s\n' "$KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
+          ssh-keygen -y -P '' -f ~/.ssh/deploy > /dev/null || fail "SSH_KEY is not a complete private key."
+          ssh -o BatchMode=yes -o ConnectTimeout=20 -i ~/.ssh/deploy "$user@$host" "$GITHUB_SHA" 2>&1 | tee deploy.log \
+            || fail "$(tail -n 3 deploy.log | tr -d '\r' | tr '\n' ' ')"

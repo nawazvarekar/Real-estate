@@ -192,24 +192,6 @@ function Showcase() {
   )
 }
 
-/** One tile per stage with its share of all leads. */
-function StageStrip({ stages, total }) {
-  return (
-    <div className="stage-strip fade d2">
-      {stages.map((s) => {
-        const share = total ? Math.round((s.n * 100) / total) : 0
-        return (
-          <Link key={s.key} to={`/leads?stage=${s.key}`} style={{ '--c': STAGE_COLORS[s.key] }}>
-            <span>{s.label}</span><b><Count value={s.n} /></b>
-            <div className="track"><div style={{ width: `${share}%` }} /></div>
-            <small>{share}%</small>
-          </Link>
-        )
-      })}
-    </div>
-  )
-}
-
 const UNIT_COLORS = { available: '#1f9d6b', blocked: '#e0a03a', booked: '#e0612b', sold: '#8b8f99' }
 
 function greeting() {
@@ -258,8 +240,6 @@ function View({ d }) {
           ? <Kpi to="/leads?called=today" label="AI calls today" icon="phone" color="g4" value={d.calls_today} delay={4}><small>{d.human.length} need a human</small></Kpi>
           : <Kpi to="/leads?stage=active" label="Active leads" icon="phone" color="g4" value={d.active} delay={4}><small>still in the pipeline</small></Kpi>}
       </div>
-
-      <StageStrip stages={d.stages} total={d.total} />
 
       <div className="cols">
         <IntakeChart trend={d.trend} />

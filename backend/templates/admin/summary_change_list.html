@@ -1,0 +1,19 @@
+{% extends "admin/change_list.html" %}
+
+{% block content %}
+{% if money %}
+<div class="money-cards">
+  {% for m in money %}
+    <div{% if m.late %} class="late"{% endif %}><span>{{ m.label }}</span><b>{{ m.value }}</b><small>{{ m.hint }}</small></div>
+  {% endfor %}
+</div>
+{% endif %}
+<div class="list-tiles">
+  {% for t in tiles %}
+    <a href="{{ t.url }}" class="tone-{{ t.tone }}{% if t.on %} on{% endif %}"{% if t.on %} aria-current="true"{% endif %}>
+      <span>{{ t.label }}</span><b>{{ t.value }}</b><i><u style="width: {{ t.share }}%"></u></i>
+    </a>
+  {% endfor %}
+</div>
+{{ block.super }}
+{% endblock %}

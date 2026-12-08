@@ -1,0 +1,41 @@
+{% extends "admin/change_form.html" %}
+
+{% block content_subtitle %}{% endblock %}
+
+{% block field_sets %}
+<div class="call-head">
+  <span class="call-face">{{ original.lead.name|slice:":1"|upper }}</span>
+  <div class="call-who">
+    <h2>{{ original.lead.name }}</h2>
+    <p>{{ original.lead.phone }} · <a href="{{ lead_url }}">Open lead</a></p>
+  </div>
+  {{ result_badge }}
+</div>
+
+<div class="call-facts">
+  {% for label, value in facts %}
+    <div><span>{{ label }}</span><b>{{ value }}</b></div>
+  {% endfor %}
+</div>
+
+<div class="call-card">
+  <h3>Summary</h3>
+  <p class="call-summary">{{ original.summary|default:"No summary yet." }}</p>
+</div>
+
+<div class="call-card">
+  <h3>Conversation</h3>
+  <ol class="chat">
+    {% for line in original.transcript %}
+      <li class="{% if line.who == 'lead' %}them{% else %}ai{% endif %}">
+        <small>{% if line.who == 'lead' %}{{ original.lead.name }}{% else %}AI assistant{% endif %}</small>
+        <p>{{ line.text }}</p>
+      </li>
+    {% empty %}
+      <li class="none">Nothing was said on this call.</li>
+    {% endfor %}
+  </ol>
+</div>
+{% endblock %}
+
+{% block inline_field_sets %}{% endblock %}

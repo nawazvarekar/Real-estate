@@ -1,0 +1,8 @@
+# never put data or secrets inside the image
+**/*.sqlite3
+**/*.key
+**/.secret_key
+**/.env
+**/__pycache__
+**/*.pyc
+staticfiles

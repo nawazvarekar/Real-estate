@@ -1,0 +1,60 @@
+{% extends "admin/change_form.html" %}
+
+{% block content_subtitle %}{% endblock %}
+
+{% block field_sets %}
+<div class="call-head">
+  <span class="call-face">{{ original.lead.name|slice:":1"|upper }}</span>
+  <div class="call-who">
+    <h2>{{ original.lead.name }}</h2>
+    <p>{{ original.lead.phone }} · <a href="{{ lead_url }}">Open lead</a> · <a href="{{ unit_url }}">Open unit</a></p>
+  </div>
+  {{ status_html }}
+</div>
+
+<div class="money-cards">
+  {% for m in figures %}
+    <div{% if m.late %} class="late"{% endif %}><span>{{ m.label }}</span><b>{{ m.value }}</b><small>{{ m.hint }}</small></div>
+  {% endfor %}
+</div>
+<div class="paid-bar" role="img" aria-label="{{ paid_pct }}% paid"><u style="width: {{ paid_pct }}%"></u></div>
+
+<div class="call-facts">
+  {% for label, value in facts %}
+    <div><span>{{ label }}</span><b>{{ value }}</b></div>
+  {% endfor %}
+</div>
+
+<div class="call-card">
+  <h3>Payment schedule</h3>
+  <div class="pay-scroll">
+    <table class="pay-table">
+      <thead><tr><th>Instalment</th><th>Amount</th><th>Due date</th><th>Paid on</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for p in payments %}
+          <tr>
+            <td><b>{{ p.label }}</b>{% if p.how %}<small>{{ p.how }}</small>{% endif %}</td>
+            <td>{{ p.amount }}</td>
+            <td>{{ p.due|date:"d M Y" }}</td>
+            <td>{{ p.paid_on|date:"d M Y"|default:"—" }}</td>
+            <td><span class="badge badge-{{ p.tone }}">{{ p.state }}</span></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5">No instalments recorded.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="call-card">
+  <h3>Documents · {{ docs_have }} of {{ documents|length }} received</h3>
+  <ul class="doc-list">
+    {% for name, received in documents %}
+      <li class="{% if received %}have{% else %}need{% endif %}"><b>{{ name }}</b><span>{% if received %}Received{% else %}Missing{% endif %}</span></li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}
+
+{% block inline_field_sets %}{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "admin/change_form.html" %}
+
+{% block content_subtitle %}{% endblock %}
+
+{% block field_sets %}
+{% if summary %}
+<div class="call-head">
+  <span class="call-face">{{ summary.name|slice:":1"|upper }}</span>
+  <div class="call-who">
+    <h2>{{ summary.name }}</h2>
+    <p><a href="tel:{{ summary.phone }}">{{ summary.phone }}</a>{% if summary.email %} · <a href="mailto:{{ summary.email }}">{{ summary.email }}</a>{% endif %}</p>
+  </div>
+  {{ summary.badge }}
+</div>
+
+{% for text in summary.warnings %}<div class="lead-warning">{{ text }}</div>{% endfor %}
+
+<ol class="journey{% if summary.lost %} lost{% endif %}">
+  {% for step in summary.steps %}
+    <li class="{{ step.state }}"{% if step.state == 'on' %} aria-current="step"{% endif %}>{{ step.label }}</li>
+  {% endfor %}
+</ol>
+
+<div class="call-facts">
+  {% for f in summary.facts %}
+    <div{% if f.late %} class="late"{% endif %}><span>{{ f.label }}</span><b>{{ f.value }}</b></div>
+  {% endfor %}
+</div>
+<div class="call-facts">
+  {% for label, count in summary.activity %}
+    <div><span>{{ label }}</span><b>{{ count }}</b></div>
+  {% endfor %}
+</div>
+{% if summary.bookings %}
+<div class="lead-bookings">
+  <span>Bookings</span>
+  {% for url, label in summary.bookings %}<a href="{{ url }}">{{ label }}</a>{% endfor %}
+</div>
+{% endif %}
+{% endif %}
+{{ block.super }}
+{% endblock %}

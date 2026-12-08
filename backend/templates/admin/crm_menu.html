@@ -1,0 +1,48 @@
+{% comment %}The CRM app's left menu (frontend/src/App.jsx), shown around Django admin so both look the same.{% endcomment %}
+<svg style="display:none">
+  <symbol id="m-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></symbol>
+  <symbol id="m-leads" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.1-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.8a3.5 3.5 0 010 6.4M18 14.8c2 .6 3.2 2.3 3.5 5.2"/></symbol>
+  <symbol id="m-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2 4 2 4H5"/></symbol>
+  <symbol id="m-plus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></symbol>
+  <symbol id="m-build" viewBox="0 0 24 24"><path d="M4 21V5l8-3v19M12 9l8 3v9M2 21h20M8 8h.01M8 12h.01M8 16h.01M16 15h.01M16 18h.01"/></symbol>
+  <symbol id="m-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></symbol>
+  <symbol id="m-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+  <symbol id="m-users" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="m-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></symbol>
+  <symbol id="m-out" viewBox="0 0 24 24"><path d="M9 4H5a1 1 0 00-1 1v14a1 1 0 001 1h4M16 8l4 4-4 4M20 12H9"/></symbol>
+</svg>
+
+<aside class="crm-side" aria-label="CRM menu">
+  <a class="crm-brand" href="{{ app_base }}/"><span class="brand-mark">W</span><span>{{ site_header }}<small>Sales suite</small></span></a>
+  <nav>
+    <a href="{{ app_base }}/"><svg><use href="#m-home"/></svg>Dashboard</a>
+    <a href="{{ app_base }}/leads"><svg><use href="#m-leads"/></svg>Leads</a>
+    <a href="{{ app_base }}/pipeline"><svg><use href="#m-flag"/></svg>Pipeline</a>
+    <a href="{{ app_base }}/leads/add"><svg><use href="#m-plus"/></svg>Add Lead</a>
+    <a href="{{ app_base }}/inventory"><svg><use href="#m-build"/></svg>Inventory</a>
+    <p>Closing</p>
+    <a href="{{ app_base }}/followups"><svg><use href="#m-phone"/></svg>Follow-ups</a>
+    <a href="{{ app_base }}/bookings"><svg><use href="#m-check"/></svg>Bookings</a>
+    <p>Administration</p>
+    <a href="{{ app_base }}/requests"><svg><use href="#m-check"/></svg>Requests</a>
+    <a href="{{ app_base }}/control"><svg><use href="#m-users"/></svg>Admin Panel</a>
+    <a href="{% url 'admin:index' %}" class="on" aria-current="page"><svg><use href="#m-build"/></svg>Manage Data</a>
+    <p>Account</p>
+    <a href="{{ app_base }}/settings"><svg><use href="#m-gear"/></svg>Settings</a>
+  </nav>
+  <div class="crm-me">
+    <span class="crm-av">{{ request.user.get_username|slice:":1"|upper }}</span>
+    <span class="crm-name"><b>{{ request.user.get_short_name|default:request.user.get_username }}</b><a href="{% url 'admin:password_change' %}">Password</a></span>
+    {% include "admin/color_theme_toggle.html" %}
+    <form method="post" action="{% url 'admin:logout' %}">{% csrf_token %}<button type="submit" title="Log out" aria-label="Log out"><svg><use href="#m-out"/></svg></button></form>
+  </div>
+</aside>
+
+<nav class="data-tabs" aria-label="Data sections">
+  <a href="{% url 'admin:index' %}"{% url 'admin:index' as home %}{% if request.path == home %} class="on"{% endif %}>Overview</a>
+  {% for app in available_apps %}
+    {% for model in app.models %}
+      {% if model.admin_url %}<a href="{{ model.admin_url }}"{% if model.admin_url in request.path %} class="on"{% endif %}>{{ model.name }}</a>{% endif %}
+    {% endfor %}
+  {% endfor %}
+</nav>

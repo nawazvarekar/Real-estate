@@ -1,0 +1,7 @@
+Hello {{ user.get_username }},
+
+Use this link to reset your {{ COMPANY_NAME }} password:
+
+{{ protocol }}://{{ domain }}/reset/{{ uid }}/{{ token }}
+
+If you did not ask for this, ignore this email.

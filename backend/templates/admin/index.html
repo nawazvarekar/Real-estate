@@ -1,0 +1,14 @@
+{% extends "admin/index.html" %}
+
+{% block content %}
+<div class="admin-hero">
+  <h2>Welcome, {{ request.user.get_short_name|default:request.user.get_username }}</h2>
+  <p>Records for {{ site_header }}. Day-to-day work happens in the CRM app.</p>
+</div>
+<div class="admin-stats">
+  {% for s in stats %}
+    <a href="{{ s.url }}"><span>{{ s.label }}</span><b>{{ s.value }}</b><small>{{ s.hint }}</small></a>
+  {% endfor %}
+</div>
+{{ block.super }}
+{% endblock %}

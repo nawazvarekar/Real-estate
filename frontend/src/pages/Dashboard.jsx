@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ago, dateTime, longDay, priceLabel, shortDay, STAGE_COLORS, useApi } from '../api'
+import { ago, dateTime, inr, longDay, priceLabel, shortDay, STAGE_COLORS, useApi } from '../api'
 import { Scene } from '../art'
 import { Avatar, Count, Icon, LeadLink, Loaded, Stage, useSession, useTitle } from '../ui'
 
@@ -192,24 +192,6 @@ function Showcase() {
   )
 }
 
-/** One tile per stage with its share of all leads. */
-function StageStrip({ stages, total }) {
-  return (
-    <div className="stage-strip fade d2">
-      {stages.map((s) => {
-        const share = total ? Math.round((s.n * 100) / total) : 0
-        return (
-          <Link key={s.key} to={`/leads?stage=${s.key}`} style={{ '--c': STAGE_COLORS[s.key] }}>
-            <span>{s.label}</span><b><Count value={s.n} /></b>
-            <div className="track"><div style={{ width: `${share}%` }} /></div>
-            <small>{share}%</small>
-          </Link>
-        )
-      })}
-    </div>
-  )
-}
-
 const UNIT_COLORS = { available: '#1f9d6b', blocked: '#e0a03a', booked: '#e0612b', sold: '#8b8f99' }
 
 function greeting() {
@@ -217,32 +199,99 @@ function greeting() {
   return hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
 }
 
+/** One list of things to act on, with its total. */
+function Todo({ title, tone, items, empty, to, children }) {
+  return (
+    <section className="todo" style={{ '--c': tone }} aria-label={title}>
+      <header><h3>{title}</h3><b>{items.length}</b></header>
+      {items.length === 0 && <p className="empty">{empty}</p>}
+      <ul>{items.slice(0, 4).map((item) => <li key={item.id}>{children(item)}</li>)}</ul>
+      {items.length > 4 && <Link className="more" to={to}>View all {items.length} →</Link>}
+    </section>
+  )
+}
+
+const Who = ({ lead, note }) => (
+  <Link to={`/leads/${lead.id}`}><b>{lead.name}</b><span>{note}</span></Link>
+)
+
+/** Admin only: what has to be done today, shown first. */
+function TodayWork() {
+  const state = useApi('followups')
+  return (
+    <>
+      <h3 className="section">Today&apos;s work</h3>
+      <Loaded {...state}>{(f) => (
+        <div className="todos">
+          <Todo title="Needs a human" tone="#c2410c" items={f.human} empty="No handovers waiting." to="/followups">
+            {(l) => <Who lead={l} note={l.human_reason || l.phone} />}
+          </Todo>
+          <Todo title="Follow-ups due" tone="#b7791f" items={[...f.overdue, ...f.today]} empty="Nothing due today." to="/followups">
+            {(l) => <Who lead={l} note={dateTime(l.next_followup)} />}
+          </Todo>
+          <Todo title="Site visits" tone="#0e8a8d" items={f.visits} empty="No visits scheduled." to="/followups">
+            {(l) => <Who lead={l} note={`${dateTime(l.site_visit_at)}${l.project ? ` · ${l.project}` : ''}`} />}
+          </Todo>
+          <Todo title="Overdue payments" tone="#a8233a" items={f.payments} empty="No payments overdue." to="/followups">
+            {(p) => <Link to={`/bookings/${p.booking_id}`}><b>{p.lead}</b><span>{inr(p.amount)} · {p.label}, due {shortDay(p.due_date)}</span></Link>}
+          </Todo>
+        </div>
+      )}</Loaded>
+    </>
+  )
+}
+
+/** Admin only: money from bookings that are not cancelled. */
+function Money() {
+  const state = useApi('bookings')
+  return (
+    <>
+      <h3 className="section">Money</h3>
+      <Loaded {...state}>{(m) => {
+        const collected = m.value ? Math.round((m.collected * 100) / m.value) : 0
+        return (
+          <Link className="money-card" to="/bookings">
+            <div><span>Sales value</span><b>{inr(m.value)}</b><small>{m.count} booking{m.count === 1 ? '' : 's'}</small></div>
+            <div><span>Collected</span><b>{inr(m.collected)}</b><small>{collected}% of sales value</small></div>
+            <div><span>Still to collect</span><b>{inr(m.value - m.collected)}</b><small>including future instalments</small></div>
+            <div className={m.overdue ? 'late' : ''}><span>Overdue</span><b>{inr(m.overdue)}</b><small>{m.overdue ? 'past the due date' : 'nothing is late'}</small></div>
+            <i className="progress" aria-hidden="true"><i style={{ width: `${collected}%` }} /></i>
+          </Link>
+        )
+      }}</Loaded>
+    </>
+  )
+}
+
 function View({ d }) {
   const { user, admin } = useSession()
   return (
-    <>
-      <section className="hero-banner fade">
-        <div className="eyebrow">{longDay(d.today_date)}</div>
-        <h2>{greeting()}, {user.name}</h2>
-        <p>{admin
-          ? <>{d.active} active leads in your pipeline{d.human.length > 0 && <>, <b>{d.human.length}</b> waiting for a human</>}. Let's close some deals.</>
-          : <>You have added <b>{d.today}</b> lead{d.today === 1 ? '' : 's'} today. Keep the pipeline full.</>}</p>
+    <div className="dash">
+      <header className="dash-head fade">
+        <div>
+          <div className="eyebrow">{longDay(d.today_date)}</div>
+          <h2>{greeting()}, {user.name}</h2>
+        </div>
         <div className="acts">
           <Link className="btn gold" to="/leads/add"><Icon name="plus" />Add lead</Link>
           <Link className="btn alt" to="/leads/upload">Upload CSV</Link>
-          <Link className="btn alt" to="/pipeline">Open board</Link>
-          {admin && <>
-            <Link className="btn alt" to="/followups">Follow-ups</Link>
-            <Link className="btn alt" to="/bookings">Bookings</Link>
-            <a className="btn alt" href="/api/leads/export">Export leads</a>
-          </>}
+          {admin && <a className="btn alt" href="/api/leads/export">Export leads</a>}
         </div>
-        <div className="mini">
-          <Link to="/leads"><div><b><Count value={d.total} /></b><span>Leads</span></div></Link>
-          <Link to="/leads?stage=closed"><div><b><Count value={d.conversion} /></b><span>% Won</span></div></Link>
-        </div>
-      </section>
+      </header>
 
+      {admin ? <><TodayWork /><Money /></> : (
+        <div className="card fade"><h3>Recent leads</h3>
+          {d.recent.length === 0 && <p className="empty">No leads yet. Add your first one.</p>}
+          {d.recent.map((l) => (
+            <div key={l.id} className="recent">
+              <div><Avatar name={l.name} /><LeadLink lead={l} /> <small>{l.phone}</small></div>
+              <Stage lead={l} />
+            </div>
+          ))}
+        </div>
+      )}
+
+      <h3 className="section">Leads</h3>
       <div className="kpis">
         <Kpi to="/leads" label={admin ? 'Total leads' : 'My leads'} icon="leads" color="g1" value={d.total} delay={1}>
           <span className={`delta ${d.week_change >= 0 ? 'up' : 'down'}`}>{d.week_change >= 0 ? '▲' : '▼'} {Math.abs(d.week_change)}%</span> <small>vs previous 7 days</small>
@@ -255,31 +304,19 @@ function View({ d }) {
           <small>{d.conversion}% conversion</small>
         </Kpi>
         {admin
-          ? <Kpi to="/leads?called=today" label="AI calls today" icon="phone" color="g4" value={d.calls_today} delay={4}><small>{d.human.length} need a human</small></Kpi>
+          ? <Kpi to="/leads?called=today" label="AI calls today" icon="phone" color="g4" value={d.calls_today} delay={4}><small>made by the assistant</small></Kpi>
           : <Kpi to="/leads?stage=active" label="Active leads" icon="phone" color="g4" value={d.active} delay={4}><small>still in the pipeline</small></Kpi>}
       </div>
 
-      <StageStrip stages={d.stages} total={d.total} />
-
       <div className="cols">
         <IntakeChart trend={d.trend} />
-        <div className="card fade d3"><h3>Pipeline mix</h3><PipelinePie stages={d.stages} total={d.total} /></div>
+        <div className="card fade d3"><h3>Pipeline</h3><PipelinePie stages={d.stages} total={d.total} /></div>
       </div>
 
-      <Showcase />
+      {admin && <AdminPanels d={d} />}
 
-      {admin ? <AdminPanels d={d} /> : (
-        <div className="card fade"><h3>Recent leads</h3>
-          {d.recent.length === 0 && <p className="empty">No leads yet. Add your first one.</p>}
-          {d.recent.map((l) => (
-            <div key={l.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 0', borderBottom: '1px solid var(--line)' }}>
-              <div><Avatar name={l.name} /><LeadLink lead={l} /> <small style={{ color: 'var(--muted)' }}>{l.phone}</small></div>
-              <Stage lead={l} />
-            </div>
-          ))}
-        </div>
-      )}
-    </>
+      <Showcase />
+    </div>
   )
 }
 
@@ -289,27 +326,6 @@ function AdminPanels({ d }) {
   const leader = Math.max(1, ...d.by_marketer.map((r) => r.n))
   return (
     <>
-      <div className="cols even">
-        <div className="card fade" style={d.human.length ? { borderColor: '#f2b9a2' } : null}><h3>Needs a human</h3>
-          <div className="feed">
-            {d.human.length === 0 && <p className="empty">No handovers waiting. The AI is handling everything.</p>}
-            {d.human.map((l) => (
-              <div className="it" key={l.id}><div className="dot" style={{ background: 'var(--bad)' }}><Icon name="phone" /></div>
-                <div className="tx"><LeadLink lead={l} /> <small style={{ color: 'var(--muted)' }}>{l.phone}</small><p style={{ color: 'var(--bad)' }}>{l.human_reason}</p></div></div>
-            ))}
-          </div>
-        </div>
-        <div className="card fade"><h3>Upcoming site visits</h3>
-          <div className="feed">
-            {d.visits.length === 0 && <p className="empty">No visits scheduled yet.</p>}
-            {d.visits.map((l) => (
-              <div className="it" key={l.id}>
-                <div className="datebox"><b>{shortDay(l.site_visit_at).split(' ')[0]}</b><span>{shortDay(l.site_visit_at).split(' ')[1]}</span></div>
-                <div className="tx"><LeadLink lead={l} /><p>{dateTime(l.site_visit_at)}{l.project && ` · ${l.project}`}</p></div></div>
-            ))}
-          </div>
-        </div>
-      </div>
       <div className="cols even">
         <div className="card fade"><h3>Recent activity</h3>
           <div className="feed">

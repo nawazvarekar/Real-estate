@@ -6,6 +6,7 @@ const backend = { target: 'http://127.0.0.1:8000', changeOrigin: false }
 
 export default defineConfig({
   plugins: [react()],
+  test: { environment: 'jsdom', setupFiles: './src/test/setup.js' },
   server: {
     host: '127.0.0.1',
     port: 5173,

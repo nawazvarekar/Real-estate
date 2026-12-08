@@ -1,6 +1,6 @@
 # CI/CD
 
-Push to `main` -> backend tests -> Docker build and smoke test -> deploy to the server.
+Push to `main` -> backend and frontend tests -> Docker build and smoke test -> deploy to the server.
 Pull requests run the first two steps only. If a step fails, nothing after it runs.
 
 ## On the server
@@ -28,6 +28,7 @@ The matching public key in `~/.ssh/authorized_keys` starts with
 ## Daily use
 
     python backend/manage.py test crm      # before pushing
+    npm test --prefix frontend             # before pushing
     git add -A && git commit -m "message" && git push
 
 Watch the run under the repository's **Actions** tab. To undo a bad release, `git revert` it and push.

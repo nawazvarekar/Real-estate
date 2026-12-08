@@ -1,14 +1,18 @@
 """Run with: python manage.py test crm"""
+import os
 from datetime import datetime
 from decimal import Decimal
+from unittest import mock
 
 from django.contrib.auth.models import User
-from django.test import TestCase
+from django.core import mail
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import Client, TestCase
 from django.utils import timezone
 
-from . import appsettings
+from . import ai, appsettings
 from .compliance import can_call
-from .models import DOCUMENTS, Booking, Lead, LoginEvent, Profile, Project, SalesRequest, Unit
+from .models import DOCUMENTS, Booking, CallSession, EmailLog, Lead, LoginEvent, Profile, Project, SalesRequest, Unit
 from .sales import make_booking
 from .services import clean_phone
 
@@ -169,3 +173,95 @@ class CallRuleTests(Base):
 
     def test_do_not_call_is_respected(self):
         self.assertFalse(can_call(self.lead(do_not_call=True), now=self.at(11))[0])
+
+
+@mock.patch.dict(os.environ, {'ANTHROPIC_API_KEY': ''})  # use the built-in script; never call the paid API
+class AICallTests(Base):
+    def call(self, text):
+        lead = self.lead(language='en')
+        call = ai.start_call(lead)
+        ai.lead_says(call, text)
+        lead.refresh_from_db()
+        return lead, call
+
+    def test_opening_line_says_it_is_an_ai(self):
+        call = ai.start_call(self.lead(language='en'))
+        self.assertIn('automated AI assistant', call.transcript[0]['text'])
+
+    def test_do_not_call_request_is_honoured(self):
+        lead, call = self.call("please don't call me")
+        self.assertTrue(lead.do_not_call)
+        self.assertEqual((lead.stage, call.status), ('lost', 'ended'))
+
+    def test_discount_request_goes_to_a_human(self):
+        lead, call = self.call('can I get a discount')
+        self.assertTrue(lead.needs_human)
+        self.assertEqual(call.outcome, 'needs_human')
+
+    def test_email_given_on_call_is_saved(self):
+        lead, _ = self.call('it is buyer@example.com')
+        self.assertEqual(lead.email, 'buyer@example.com')
+
+    def test_admin_cannot_start_a_call_to_do_not_call_lead(self):
+        lead = self.lead(do_not_call=True)
+        self.client.force_login(self.admin)
+        self.assertEqual(self.post(f'/api/leads/{lead.pk}/call').status_code, 400)
+        self.assertFalse(CallSession.objects.exists())
+
+
+class EmailTests(Base):
+    def test_admin_sends_an_email_and_it_is_logged(self):
+        lead = self.lead(email='buyer@example.com')
+        self.client.force_login(self.admin)
+        response = self.post(f'/api/leads/{lead.pk}/email', {'subject': 'Hello', 'body': 'Details'})
+        self.assertEqual(response.json()['status'], 'sent')
+        self.assertEqual(mail.outbox[0].to, ['buyer@example.com'])
+        self.assertEqual(EmailLog.objects.count(), 1)
+
+    def test_lead_without_email_is_refused(self):
+        self.client.force_login(self.admin)
+        response = self.post(f'/api/leads/{self.lead().pk}/email', {'subject': 'Hello', 'body': 'Details'})
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(len(mail.outbox), 0)
+
+
+class UploadTests(Base):
+    def test_csv_counts_added_duplicate_and_bad_rows(self):
+        self.client.force_login(self.marketer)
+        rows = b'Name,Phone\nOne,9876543210\nAgain,+91 98765 43210\nBroken,123\n'
+        response = self.client.post('/api/leads/upload', {'file': SimpleUploadedFile('leads.csv', rows)})
+        self.assertEqual(response.json(), {'added': 1, 'dupes': 1, 'bad': 1})
+
+
+class SecurityTests(Base):
+    def test_post_without_csrf_token_is_blocked(self):
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.marketer)
+        response = client.post('/api/leads', {'name': 'X', 'phone': '9876543210'}, content_type='application/json')
+        self.assertEqual(response.status_code, 403)
+
+    def test_disabled_user_is_signed_out_at_once(self):
+        victim = Client()
+        victim.force_login(self.marketer)
+        self.client.force_login(self.admin)
+        self.assertEqual(self.post('/api/users', {'action': 'disable', 'user': self.marketer.pk}).status_code, 200)
+        self.assertEqual(victim.get('/api/dashboard').status_code, 401)
+
+    def test_admin_cannot_disable_own_account(self):
+        self.client.force_login(self.admin)
+        self.assertEqual(self.post('/api/users', {'action': 'disable', 'user': self.admin.pk}).status_code, 400)
+
+    def test_password_change_needs_the_old_password(self):
+        self.client.force_login(self.marketer)
+        new = 'Another-pass-9317'
+        response = self.post('/api/password-change',
+                             {'old_password': 'wrong', 'new_password1': new, 'new_password2': new})
+        self.assertEqual(response.status_code, 400)
+        self.marketer.refresh_from_db()
+        self.assertTrue(self.marketer.check_password(PASSWORD))
+
+    def test_password_reset_does_not_reveal_which_emails_exist(self):
+        known = self.post('/api/password-reset', {'email': 'asha@example.com'})
+        unknown = self.post('/api/password-reset', {'email': 'nobody@example.com'})
+        self.assertEqual(known.json(), unknown.json())
+        self.assertEqual(len(mail.outbox), 1)

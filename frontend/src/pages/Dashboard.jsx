@@ -116,10 +116,10 @@ function IntakeChart({ trend: all }) {
           <svg viewBox={`0 0 ${width} 100`} preserveAspectRatio="none" aria-hidden="true">
             <defs>
               <linearGradient id={`${gradientId}-fill`} x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0" stopColor="#5b8def" stopOpacity=".45" /><stop offset="1" stopColor="#5b8def" stopOpacity="0" />
+                <stop offset="0" stopColor="#2f4a7d" stopOpacity=".4" /><stop offset="1" stopColor="#2f4a7d" stopOpacity="0" />
               </linearGradient>
               <linearGradient id={`${gradientId}-line`} x1="0" x2={width} y1="0" y2="0" gradientUnits="userSpaceOnUse">
-                <stop offset="0" stopColor="#5b8def" /><stop offset=".6" stopColor="#7c5cd6" /><stop offset="1" stopColor="#d3a84f" />
+                <stop offset="0" stopColor="#2f4a7d" /><stop offset=".6" stopColor="#3f6482" /><stop offset="1" stopColor="#4b7a78" />
               </linearGradient>
             </defs>
             {[0, 50, 100].map((y) => <line key={y} className="grid-line" x1="0" x2={width} y1={y} y2={y} />)}

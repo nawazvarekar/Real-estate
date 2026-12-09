@@ -431,3 +431,8 @@ html[data-theme="dark"] #content .chat li.them p { background:#2b4478; border-co
   body.login #header, body.login #content { padding:12px; }
   body.login #site-name a { gap:8px; font-size:14px; }
 }
+
+/* sober colours: one muted accent on every card */
+html:root, html[data-theme] { --sober:#4b7a78; }
+#content .admin-stats > a, #content .list-tiles > a, .money-cards > div, .call-facts > div, .admin-hero, .call-head, .journey, .call-card, #content .module, .submit-row, #changelist .changelist-form-container { --edge:var(--sober) !important; }
+.admin-stats > :nth-child(n) { --edge:var(--sober) !important; }

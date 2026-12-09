@@ -1094,7 +1094,7 @@ tbody tr:hover td,table tr:hover td{background:color-mix(in srgb,var(--ink) 3%,t
 button.kpi.plain{background-image:linear-gradient(150deg,color-mix(in srgb,var(--accent) 20%,transparent),transparent 65%)}
 /* gradient edge */
 .kpi::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;padding:2.5px;
-  background:conic-gradient(from var(--kpi-turn,210deg),transparent 0 35%,var(--accent) 65%,#ffe7a8 85%,transparent 100%);
+  background:conic-gradient(from var(--kpi-turn,210deg),transparent 0 35%,var(--accent) 65%,#bfe3dd 85%,transparent 100%);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
   opacity:.85;transition:opacity .3s}
 /* glow under the mouse */
@@ -1243,7 +1243,7 @@ button.kpi.plain{background-image:linear-gradient(150deg,color-mix(in srgb,var(-
   /* turning gradient edge */
   :is(.card,.stat,.stage-strip a,.lead-tiles button,.status-tiles>*,.colm,.showcase a,.figs>*,.figures>div,.brief>div,.units4>a,.hero-banner,.dashboard-hero,.brochure .configs>div):not(#_)::after,:is(.lc,.tile):not(#_):hover::after{content:"";display:block;position:absolute;inset:0;width:auto;height:auto;z-index:1;
     pointer-events:none;border-radius:inherit;padding:2px;
-    background:conic-gradient(from var(--kpi-turn,210deg),transparent 0 35%,var(--accent) 65%,#ffe7a8 85%,transparent 100%);
+    background:conic-gradient(from var(--kpi-turn,210deg),transparent 0 35%,var(--accent) 65%,#bfe3dd 85%,transparent 100%);
     -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
     animation:kpi-turn 4s linear infinite}
 
@@ -1271,7 +1271,7 @@ button.kpi.plain{background-image:linear-gradient(150deg,color-mix(in srgb,var(-
   :is(.lc,.tile,.person dl div,.price-box,.highlights div,.amenities figure,.types button,.themes button,.cover-hero,.drop-zone,.doc-grid label,.lead-preview dl div,.note-strip,.tl.rich .ev,.brochure .facts div,.brochure .amen div,.brochure .why li,.brochure section.visit,.brochure .gallery>*,.hero li,.msg,.admin-panel .tabs,.schedule li,.plan-bar):not(#_){animation:kpi-in .8s cubic-bezier(.2,.9,.25,1.35) var(--in,0s) backwards;transition:transform .2s ease-out,box-shadow .3s}
   :is(.lc,.tile,.person dl div,.price-box,.highlights div,.amenities figure,.types button,.themes button,.cover-hero,.drop-zone,.doc-grid label,.lead-preview dl div,.note-strip,.tl.rich .ev,.brochure .facts div,.brochure .amen div,.brochure .why li,.brochure section.visit,.brochure .gallery>*,.hero li,.msg,.admin-panel .tabs,.schedule li,.plan-bar):nth-child(2){--in:.08s}:is(.lc,.tile,.person dl div,.price-box,.highlights div,.amenities figure,.types button,.themes button,.cover-hero,.drop-zone,.doc-grid label,.lead-preview dl div,.note-strip,.tl.rich .ev,.brochure .facts div,.brochure .amen div,.brochure .why li,.brochure section.visit,.brochure .gallery>*,.hero li,.msg,.admin-panel .tabs,.schedule li,.plan-bar):nth-child(3){--in:.16s}:is(.lc,.tile,.person dl div,.price-box,.highlights div,.amenities figure,.types button,.themes button,.cover-hero,.drop-zone,.doc-grid label,.lead-preview dl div,.note-strip,.tl.rich .ev,.brochure .facts div,.brochure .amen div,.brochure .why li,.brochure section.visit,.brochure .gallery>*,.hero li,.msg,.admin-panel .tabs,.schedule li,.plan-bar):nth-child(4){--in:.24s}:is(.lc,.tile,.person dl div,.price-box,.highlights div,.amenities figure,.types button,.themes button,.cover-hero,.drop-zone,.doc-grid label,.lead-preview dl div,.note-strip,.tl.rich .ev,.brochure .facts div,.brochure .amen div,.brochure .why li,.brochure section.visit,.brochure .gallery>*,.hero li,.msg,.admin-panel .tabs,.schedule li,.plan-bar):nth-child(n+5){--in:.32s}
   :is(.lc,.tile,.person dl div,.price-box,.highlights div,.amenities figure,.types button,.themes button,.cover-hero,.drop-zone,.doc-grid label,.lead-preview dl div,.note-strip,.tl.rich .ev,.brochure .facts div,.brochure .amen div,.brochure .why li,.brochure section.visit,.brochure .gallery>*,.hero li,.msg,.admin-panel .tabs,.schedule li,.plan-bar):not(#_)::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;padding:2px;
-    background:conic-gradient(from var(--kpi-turn,210deg),transparent 0 35%,var(--accent) 65%,#ffe7a8 85%,transparent 100%);
+    background:conic-gradient(from var(--kpi-turn,210deg),transparent 0 35%,var(--accent) 65%,#bfe3dd 85%,transparent 100%);
     -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
     animation:kpi-turn 4s linear infinite}
   :is(.lc,.tile,.person dl div,.price-box,.highlights div,.amenities figure,.types button,.themes button,.cover-hero,.drop-zone,.doc-grid label,.lead-preview dl div,.note-strip,.brochure .facts div,.brochure .why li,.brochure section.visit,.brochure .gallery>*,.hero li,.msg,.admin-panel .tabs,.plan-bar):not(#_)::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;
@@ -1414,3 +1414,36 @@ button.kpi.plain{background-image:linear-gradient(150deg,color-mix(in srgb,var(-
   .workspace .bottom{bottom:3px;padding-block:2px}.workspace .bottom a{font-size:0;padding-block:5px}.workspace .bottom>*{flex-basis:36px}
   .workspace-mobile .brand>div:last-child{display:none}
 }
+
+/* ---------- compact welcome banner ---------- */
+.dashboard-hero:not(#_){min-height:0;padding:20px clamp(18px,2.6vw,32px);border-radius:18px;margin-bottom:0;
+  background-size:auto,cover;background-position:center,right 40%}
+.dashboard-hero .dashboard-welcome{max-width:none;width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:20px;align-items:center}
+.dashboard-hero .dashboard-welcome>:is(time,h1,p){grid-column:1}
+.dashboard-hero .dashboard-welcome time{font-size:12px;letter-spacing:.04em}
+.dashboard-hero .dashboard-welcome h1{margin:2px 0 4px;font-size:clamp(21px,2.3vw,30px);line-height:1.15;letter-spacing:-.03em;max-width:none}
+.dashboard-hero .dashboard-welcome p{margin:0;font-size:14px}
+.dashboard-hero .dashboard-welcome .btn{grid-column:2;grid-row:1 / span 3;align-self:center;white-space:nowrap}
+.dashboard-actions{margin:12px 0 16px}
+@media (max-width:620px){
+  .dashboard-hero:not(#_){padding:16px}
+  .dashboard-hero .dashboard-welcome{grid-template-columns:minmax(0,1fr)}
+  .dashboard-hero .dashboard-welcome .btn{grid-column:1;grid-row:auto;justify-self:start;margin-top:12px}
+  .dashboard-welcome h1{max-width:none}
+}
+
+/* ---------- sober colours: one muted accent on every card ---------- */
+:root{--sober:#4b7a78;--sober-ink:#14223f}
+*:not(#_):not(#_):not(#_){--accent:var(--sober)}
+/* icons: navy tile with a gold symbol, the same on every card */
+.kpi .ic:not(#_):not(#_),.kpi .ic.g1:not(#_),.kpi .ic.g2:not(#_),.kpi .ic.g3:not(#_),.kpi .ic.g4:not(#_),[data-theme=dark] .kpi .ic:not(#_){
+  background:linear-gradient(140deg,#1d3157,#0f1a30);color:#e4c98a;box-shadow:0 6px 14px rgba(15,26,48,.28),inset 0 1px 0 #ffffff26}
+.stat .ic:not(#_){background:linear-gradient(140deg,#1d3157,#0f1a30);color:#e4c98a}
+/* team cards: one top bar colour, with the boss in gold */
+.person:not(.boss)::before{background:#2f4a7d}
+.person:not(.boss){--c:#2f4a7d}
+/* lead intake graph: navy to bronze instead of blue, purple and gold */
+.point i{border-color:#2f4a7d}.day:hover .point i,.day:focus-visible .point i{box-shadow:0 0 0 5px rgba(47,74,125,.2)}
+.plot .curve{filter:drop-shadow(0 6px 6px rgba(47,74,125,.3))}
+@keyframes graph-glow-sober{50%{filter:drop-shadow(0 0 10px #4b7a78)}}
+@media screen and (prefers-reduced-motion:no-preference){.dashboard .chart-entered .curve{animation-name:graph-glow-sober}}

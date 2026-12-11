@@ -113,6 +113,11 @@ function IntakeChart({ trend: all }) {
 
       {trend.length > 0 ? <div className="flow" key={range} style={{ gridTemplateColumns: `repeat(${trend.length},minmax(0,1fr))` }}>
         <div className="plot">
+          {trend.length < 30 && (
+            <div className="y-axis" aria-hidden="true">
+              {[top, top / 2, 0].map((v, i) => <span key={i} style={{ top: `${i * 50}%` }}>{Number.isInteger(v) ? v : v.toFixed(1)}</span>)}
+            </div>
+          )}
           <svg viewBox={`0 0 ${width} 100`} preserveAspectRatio="none" aria-hidden="true">
             <defs>
               <linearGradient id={`${gradientId}-fill`} x1="0" x2="0" y1="0" y2="1">

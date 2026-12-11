@@ -51,6 +51,8 @@ export const Stage = ({ lead }) => <span className={`tag s-${lead.stage}`}>{lead
 export const Avatar = ({ name, flush }) => <span className="pill-av" style={flush ? { margin: 0 } : null}>{name.slice(0, 1)}</span>
 export const LeadLink = ({ lead }) => <Link to={`/leads/${lead.id}`}><b>{lead.name}</b></Link>
 
+const group = (v) => (Number.isInteger(Number(v)) && !String(v).includes('.') && Math.abs(v) >= 1000 ? Number(v).toLocaleString('en-IN') : v)
+
 /** Animate between values while respecting the system motion preference. */
 export function Count({ value }) {
   const [shown, setShown] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === false ? 0 : value)
@@ -91,7 +93,7 @@ export function Count({ value }) {
       motion.removeEventListener('change', onPreferenceChange)
     }
   }, [value])
-  return shown
+  return group(shown)
 }
 
 export function Field({ label, error, children }) {

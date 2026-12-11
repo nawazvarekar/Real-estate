@@ -1447,3 +1447,113 @@ button.kpi.plain{background-image:linear-gradient(150deg,color-mix(in srgb,var(-
 .plot .curve{filter:drop-shadow(0 6px 6px rgba(47,74,125,.3))}
 @keyframes graph-glow-sober{50%{filter:drop-shadow(0 0 10px #4b7a78)}}
 @media screen and (prefers-reduced-motion:no-preference){.dashboard .chart-entered .curve{animation-name:graph-glow-sober}}
+
+/* ---------- brighter cards: nearly white, only a hint of colour ---------- */
+:is(.kpi,button.kpi.plain,.stat,.stage-strip a,.lead-tiles button,.status-tiles>*,.lead-card,.person,.deal,.lc){
+  background-image:linear-gradient(150deg,color-mix(in srgb,var(--accent) 7%,transparent),transparent 60%)}
+.kpi:not(#_):not(#_)::after{opacity:.35}
+.kpi:not(#_):not(#_):hover::after{opacity:.6}
+@media screen and (prefers-reduced-motion:no-preference){
+  :is(.card,.stat,.stage-strip a,.lead-tiles button,.status-tiles>*,.colm,.showcase a,.figs>*,.figures>div,.brief>div,.units4>a):not(#_):not(#_){
+    background-image:linear-gradient(105deg,transparent 40%,var(--shine) 50%,transparent 60%),
+      radial-gradient(260px circle at var(--mx,88%) var(--my,8%),color-mix(in srgb,var(--accent) 9%,transparent),transparent 70%),
+      linear-gradient(150deg,color-mix(in srgb,var(--accent) 5%,transparent),transparent 65%)}
+  :is(.stat,.stage-strip a,.lead-tiles button,.status-tiles>*,.lead-card,.person,.deal):not(#_):not(#_):hover{
+    background-image:radial-gradient(240px circle at var(--mx,80%) var(--my,10%),color-mix(in srgb,var(--accent) 16%,transparent),transparent 70%)}
+}
+[data-theme=dark] :is(.kpi,button.kpi.plain,.stat,.stage-strip a,.lead-tiles button,.status-tiles>*,.lead-card,.person,.deal,.lc){
+  background-image:linear-gradient(150deg,color-mix(in srgb,var(--accent) 14%,transparent),transparent 60%)}
+
+/* ---------- lighter, fresher shell ---------- */
+.workspace{--shell-surface:#1f4440;--welcome-surface:#2b6b66;--welcome-text:#e4f0ed;--shell-accent:#f0d99b}
+.workspace.office{--shell-surface:#40293a;--welcome-surface:#6b4058;--welcome-text:#f3e6ee}
+.kpi .ic:not(#_):not(#_),.kpi .ic.g1:not(#_),.kpi .ic.g2:not(#_),.kpi .ic.g3:not(#_),.kpi .ic.g4:not(#_),[data-theme=dark] .kpi .ic:not(#_),.stat .ic:not(#_){
+  background:linear-gradient(140deg,#4b8f89,#2b6b66);color:#fff;box-shadow:0 6px 14px rgba(43,107,102,.3),inset 0 1px 0 #ffffff55}
+.workspace.office .kpi .ic:not(#_):not(#_){background:linear-gradient(140deg,#8a5a74,#6b4058)}
+
+/* ---------- realistic look: soft depth, calm motion ---------- */
+:root{--depth:0 1px 0 #ffffffcc inset,0 1px 2px rgba(16,24,40,.05),0 4px 8px -2px rgba(16,24,40,.05),0 14px 28px -12px rgba(16,24,40,.10);
+  --depth-up:0 1px 0 #ffffffcc inset,0 2px 4px rgba(16,24,40,.06),0 12px 20px -6px rgba(16,24,40,.10),0 28px 44px -16px rgba(16,24,40,.18)}
+[data-theme=dark]{--depth:0 1px 0 #ffffff12 inset,0 1px 2px rgba(0,0,0,.4),0 8px 18px -6px rgba(0,0,0,.5);--depth-up:0 1px 0 #ffffff18 inset,0 14px 30px -8px rgba(0,0,0,.65)}
+@keyframes kpi-in{from{opacity:0;translate:0 14px}}
+:is(.kpi,.card,.stat,.stage-strip a,.lead-tiles button,.status-tiles>*,.showcase a,.figures>div,.brief>div,.units4>a,.lead-card,.person,.deal,.lc,.proj,.colm):not(.on,.sel):not(#_):not(#_):not(#_){background-image:none;box-shadow:var(--depth);border-color:var(--line)}
+:is(.card,.stat,.stage-strip a,.lead-tiles button,.status-tiles>*,.colm,.showcase a,.figs>*,.figures>div,.brief>div,.units4>a):not(#_):not(#_):not(#_){background-image:none}
+.kpi,.card,.stat,.person,.deal,.lead-card{font-variant-numeric:tabular-nums}
+b,.big,.mini,td,th{font-variant-numeric:tabular-nums}
+
+/* ---------- animation, kept alongside the realistic look ---------- */
+@media screen and (prefers-reduced-motion:no-preference){
+  /* cards rise and turn into place */
+  @keyframes kpi-in{from{opacity:0;translate:0 36px;scale:.9;rotate:1 0 0 -22deg}}
+  /* the light that sweeps across cards (the card colour itself stays plain) */
+  :is(.card,.stat,.stage-strip a,.lead-tiles button,.status-tiles>*,.colm,.showcase a,.figs>*,.figures>div,.brief>div,.units4>a):not(.on,.sel):not(#_):not(#_):not(#_){background-image:linear-gradient(105deg,transparent 40%,var(--shine) 50%,transparent 60%);
+    background-size:250% 100%;background-repeat:no-repeat;background-position:100% 0}
+  .track .bar{box-shadow:inset 0 1px 0 #ffffff80,0 1px 2px rgba(0,0,0,.15)}
+}
+/* hover: lift and tilt towards the mouse, on top of a deeper shadow */
+@media screen and (prefers-reduced-motion:no-preference) and (hover:hover){
+  :is(.kpi,.stat,.stage-strip a,.lead-tiles button,.status-tiles>*,.figures>div,.figs>*,.brief>div,.units4>a,.person dl div,.price-box,.highlights div,.amenities figure,.types button,.themes button,.lead-preview dl div,.brochure .facts div,.brochure .amen div,.brochure .why li,.brochure .configs>div,.brochure .gallery>*,.tile,.lc,.lead-card,.deal,.proj,.person:not(:has(button,select,input)),.showcase a):not(#_):not(#_):not(#_):hover{translate:none;transform:perspective(900px) rotateX(calc(var(--rx,0deg) * .35)) rotateY(calc(var(--ry,0deg) * .35)) scale(1.03)}
+  :is(.kpi,.card,.stat,.stage-strip a,.lead-tiles button,.status-tiles>*,.showcase a,.figures>div,.brief>div,.units4>a,.lead-card,.person,.deal,.lc,.proj,.colm):not(.on,.sel):not(#_):not(#_):not(#_):hover{box-shadow:var(--depth-up);border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+}
+
+/* photo banners */
+.dashboard-hero:not(#_){background-color:var(--welcome-surface);background-size:cover;background-position:center 38%;
+  background-image:linear-gradient(90deg,color-mix(in srgb,var(--welcome-surface) 94%,#000) 0%,color-mix(in srgb,var(--welcome-surface) 70%,transparent) 42%,transparent 85%),url('/photos/cover-heights.jpg')}
+.hero-banner:not(.money,.lead-hero,.lead-preview,.who,.preview,.pw-tips):not(#_){background-color:var(--welcome-surface);background-size:cover;background-position:center 45%;
+  background-image:linear-gradient(90deg,color-mix(in srgb,var(--welcome-surface) 94%,#000) 0%,color-mix(in srgb,var(--welcome-surface) 72%,transparent) 50%,color-mix(in srgb,var(--welcome-surface) 30%,transparent) 100%),url('/photos/cover-seaview.jpg')}
+
+/* graphs: scale on the side, soft shadow under the ring, glossy bars */
+.plot .y-axis span{position:absolute;left:-2px;transform:translateY(-50%);font:600 10px var(--sans);color:var(--muted);background:var(--card);padding:0 3px;border-radius:4px;z-index:1}
+.donut-wrap>svg{filter:drop-shadow(0 8px 10px rgba(16,24,40,.14))}
+.stock i{box-shadow:inset 0 1px 0 #ffffff66}
+.plot .grid-line{stroke:color-mix(in srgb,var(--ink) 9%,transparent)}
+
+/* hover details: icon and number stay put, glow is softer, banner photo keeps some tint on the right */
+@media screen and (prefers-reduced-motion:no-preference){
+  .kpi:not(#_):not(#_):not(#_):is(:hover,:focus-visible) .ic.ic{transform:none}
+  .kpi:not(#_):not(#_):not(#_):is(:hover,:focus-visible) b{scale:1;color:inherit}
+  .kpi:not(#_):not(#_):not(#_):hover::after{opacity:.14}
+}
+.dashboard-hero:not(#_){background-image:linear-gradient(90deg,color-mix(in srgb,var(--welcome-surface) 94%,#000) 0%,color-mix(in srgb,var(--welcome-surface) 70%,transparent) 42%,color-mix(in srgb,var(--welcome-surface) 38%,transparent) 100%),url('/photos/cover-heights.jpg')}
+
+@media screen and (prefers-reduced-motion:no-preference){
+  :is(.card,.stat,.stage-strip a,.lead-tiles button,.status-tiles>*,.colm,.showcase a,.figs>*,.figures>div,.brief>div,.units4>a):not(.on,.sel):not(#_):not(#_):not(#_){animation:kpi-in .8s cubic-bezier(.2,.9,.25,1.35) var(--in,0s) backwards,card-shine 5s calc(1s + var(--in,0s)) ease-in-out infinite}
+}
+
+/* ---------- smooth, premium motion ---------- */
+@media screen and (prefers-reduced-motion:no-preference){
+  /* cards fade and slide up, one after another */
+  @keyframes kpi-in{from{opacity:0;translate:0 18px;scale:.975}}
+  :is(.card,.stat,.stage-strip a,.lead-tiles button,.status-tiles>*,.colm,.showcase a,.figs>*,.figures>div,.brief>div,.units4>a,.hero-banner,.dashboard-hero,.lc,.tile,.person dl div,.price-box,.highlights div,.amenities figure,.types button,.themes button,.cover-hero,.drop-zone,.doc-grid label,.lead-preview dl div,.note-strip,.tl.rich .ev,.brochure .facts div,.brochure .amen div,.brochure .why li,.brochure section.visit,.brochure .gallery>*,.hero li,.msg,.admin-panel .tabs,.schedule li,.plan-bar):not(.on,.sel):not(#_):not(#_):not(#_){animation:kpi-in .7s cubic-bezier(.2,.7,.2,1) var(--in,0s) backwards}
+  .kpis.kpis>.kpi.kpi{animation:kpi-in .7s cubic-bezier(.2,.7,.2,1) var(--kpi-delay,0s) backwards}
+  :is(.card,.stat,.stage-strip a,.lead-tiles button,.status-tiles>*,.colm,.showcase a,.figs>*,.figures>div,.brief>div,.units4>a):not(.on,.sel):not(#_):not(#_):not(#_){background-image:none}
+  /* border and light appear only while the pointer is over a card */
+  :is(.card,.stat,.stage-strip a,.lead-tiles button,.status-tiles>*,.colm,.showcase a,.figs>*,.figures>div,.brief>div,.units4>a,.hero-banner,.dashboard-hero,.brochure .configs>div,.lc,.tile,.person dl div,.price-box,.highlights div,.amenities figure,.types button,.themes button,.cover-hero,.drop-zone,.doc-grid label,.lead-preview dl div,.note-strip,.tl.rich .ev,.brochure .facts div,.brochure .amen div,.brochure .why li,.brochure section.visit,.brochure .gallery>*,.hero li,.msg,.admin-panel .tabs,.schedule li,.plan-bar):not(#_):not(#_):not(#_)::after{animation:none;opacity:0;transition:opacity .35s;padding:1.5px}
+  :is(.card,.stat,.stage-strip a,.lead-tiles button,.status-tiles>*,.colm,.showcase a,.figs>*,.figures>div,.brief>div,.units4>a,.hero-banner,.dashboard-hero,.brochure .configs>div,.lc,.tile,.person dl div,.price-box,.highlights div,.amenities figure,.types button,.themes button,.cover-hero,.drop-zone,.doc-grid label,.lead-preview dl div,.note-strip,.tl.rich .ev,.brochure .facts div,.brochure .amen div,.brochure .why li,.brochure section.visit,.brochure .gallery>*,.hero li,.msg,.admin-panel .tabs,.schedule li,.plan-bar):hover::after{opacity:.85}
+  .kpi:not(#_):not(#_):not(#_)::before{animation:none;opacity:0;transition:opacity .35s;padding:1.5px}
+  .kpi:not(#_):not(#_):not(#_):hover::before{opacity:.85}
+  .kpi:not(#_):not(#_):not(#_)::after{animation:none;opacity:0}
+  .kpi .top2::after{display:none}
+  :is(.lc,.tile,.person dl div,.price-box,.highlights div,.amenities figure,.types button,.themes button,.cover-hero,.drop-zone,.doc-grid label,.lead-preview dl div,.note-strip,.tl.rich .ev,.brochure .facts div,.brochure .amen div,.brochure .why li,.brochure section.visit,.brochure .gallery>*,.hero li,.msg,.admin-panel .tabs,.schedule li,.plan-bar,.hero-banner,.dashboard-hero):not(#_):not(#_):not(#_)::before{animation:none;opacity:0}
+  /* nothing floats, pulses or drifts by itself */
+  .kpi .ic.ic,:is(.stat .ic,.face,.bigav,.login-mark,.datebox,.pill-av,.call-face):not(#_):not(#_):not(#_){animation:none}
+  .track .bar{animation:grow-x 1.1s .2s cubic-bezier(.2,.7,.2,1) backwards;background-image:linear-gradient(90deg,var(--gold),var(--gold2));background-size:100% 100%}
+  .dashboard .chart-entered .curve{animation:none}
+  .dashboard .chart-entered .today .point::after{display:none}
+  .dashboard .spark-stroke{filter:none}
+  .workspace .side:not(#_):not(#_):not(#_){animation:none}
+  .workspace .side .brand .mark:not(#_):not(#_):not(#_),.workspace-mobile .brand .mark:not(#_):not(#_):not(#_),.workspace .side .me .av:not(#_):not(#_):not(#_),.side .badge-n,.bottom .badge-n,.workspace .bottom a.on svg,.workspace .side .nav a.on svg{animation:none}
+  .workspace .side .nav a.on:not(#_):not(#_):not(#_){animation:slide-in .45s ease-out backwards;background-image:none;background-color:#ffffff1f;box-shadow:inset 3px 0 var(--shell-accent)}
+  .workspace .side .nav a:hover svg{animation:none}
+  .workspace .side .nav a:hover:not(#_):not(#_):not(#_){translate:4px 0;background-image:none;background-color:#ffffff14}
+  .hero::before,.hero li svg,.authr{animation:none}
+  .hero h1 em{animation:none;background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--gold2)}
+  .authr button[type=submit]:not(:disabled){animation:none;background-image:linear-gradient(180deg,#2b4a7e,#14223f)}
+}
+/* hover: a gentle zoom, a deeper shadow and a glow that follows the mouse */
+@media screen and (prefers-reduced-motion:no-preference) and (hover:hover){
+  :is(.kpi,.stat,.stage-strip a,.lead-tiles button,.status-tiles>*,.figures>div,.figs>*,.brief>div,.units4>a,.person dl div,.price-box,.highlights div,.amenities figure,.types button,.themes button,.lead-preview dl div,.brochure .facts div,.brochure .amen div,.brochure .why li,.brochure .configs>div,.brochure .gallery>*,.tile,.lc,.lead-card,.deal,.proj,.person:not(:has(button,select,input)),.showcase a):not(#_):not(#_):not(#_):hover{translate:none;transform:scale(1.02)}
+  :is(.kpi,.card,.stat,.stage-strip a,.lead-tiles button,.status-tiles>*,.showcase a,.figures>div,.brief>div,.units4>a,.lead-card,.person,.deal,.proj):not(.on,.sel):not(#_):not(#_):not(#_):hover{background-image:radial-gradient(260px circle at var(--mx,50%) var(--my,30%),color-mix(in srgb,var(--accent) 11%,transparent),transparent 70%);
+    box-shadow:var(--depth-up);border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+  .kpi:not(#_):not(#_):not(#_):hover::after{opacity:.5}
+}

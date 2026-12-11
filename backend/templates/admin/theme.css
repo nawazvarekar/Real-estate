@@ -436,3 +436,28 @@ html[data-theme="dark"] #content .chat li.them p { background:#2b4478; border-co
 html:root, html[data-theme] { --sober:#4b7a78; }
 #content .admin-stats > a, #content .list-tiles > a, .money-cards > div, .call-facts > div, .admin-hero, .call-head, .journey, .call-card, #content .module, .submit-row, #changelist .changelist-form-container { --edge:var(--sober) !important; }
 .admin-stats > :nth-child(n) { --edge:var(--sober) !important; }
+
+/* brighter cards: nearly white, only a hint of colour */
+#content .admin-stats > a, #content .call-facts > div, #content .list-tiles > a:not(.on) { background-image:linear-gradient(150deg, color-mix(in srgb, var(--sober) 7%, transparent), transparent 60%); }
+
+/* realistic depth: soft shadows */
+:root, html[data-theme] { --depth:0 1px 0 #ffffffcc inset, 0 1px 2px rgba(16,24,40,.05), 0 4px 8px -2px rgba(16,24,40,.05), 0 14px 28px -12px rgba(16,24,40,.10); }
+#content .admin-stats > a, .money-cards > div, #content .list-tiles > a, .call-facts > div, #content .module, .call-head, .call-card, .journey { background-image:none !important; box-shadow:var(--depth); }
+
+/* smooth, premium motion */
+@media screen and (prefers-reduced-motion:no-preference) {
+  @keyframes card-in { from { opacity:0; translate:0 18px; scale:.975; } }
+  .admin-stats > *, .money-cards > *, .list-tiles > *, .call-facts > *, .admin-hero, .call-head, .journey, .call-card, #content-main .module { animation:card-in .7s cubic-bezier(.2,.7,.2,1) backwards; }
+  .admin-stats > a::after, .money-cards > div::after, #content .list-tiles > a::after, .call-facts > div::after, .admin-hero::after, .call-head::after, .journey::after, .call-card::after, #content .module::after { animation:none; opacity:0; transition:opacity .35s; padding:1.5px; }
+  .admin-stats > a:hover::after, .money-cards > div:hover::after, #content .list-tiles > a:hover::after, .call-facts > div:hover::after, .admin-hero:hover::after, .call-head:hover::after, .journey:hover::after, .call-card:hover::after, #content .module:hover::after { opacity:.85; }
+  .admin-stats > a::before, .money-cards > div::before, #content .list-tiles > a::before, .call-facts > div::before, .admin-hero::before { animation:none; opacity:0; }
+  #content .admin-stats > a:hover, .money-cards > div:hover, #content .list-tiles > a:hover, .call-facts > div:hover { scale:1.02; box-shadow:0 2px 4px rgba(16,24,40,.06), 0 12px 20px -6px rgba(16,24,40,.12), 0 0 0 1px var(--edge); }
+  .list-tiles u, #result_list .pay u, .paid-bar u { animation:grow-x 1.1s .2s cubic-bezier(.2,.7,.2,1) backwards; background-image:none; }
+  #result_list .person i, .call-face, .crm-side .brand-mark, .crm-av, .crm-side { animation:none; }
+  .crm-side nav a:hover { translate:4px 0; background-image:none; background-color:rgba(255,255,255,.08); }
+  .crm-side nav a:hover svg { animation:none; }
+  .crm-side nav a.on { animation:slide-in .45s ease-out backwards; background-image:none; background-color:rgba(255,255,255,.12); box-shadow:inset 3px 0 #e4c98a; }
+  .data-tabs a.on { animation:pop .4s backwards; background-image:none; }
+  body.login { animation:none; }
+  body.login #container::after { animation:none; opacity:0; }
+}
